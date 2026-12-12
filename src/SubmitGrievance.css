@@ -1,0 +1,527 @@
+.submit-grievance-page {
+  min-height: 100vh;
+  padding: 0 1.5rem 3rem;
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+.submit-grievance-header {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0 2rem;
+  margin: 0 -1.5rem 2rem;
+}
+
+.submit-grievance-header > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.submit-grievance-brand {
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.submit-grievance-subtitle {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.submit-back-button,
+.submit-cancel-button {
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #475569;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-back-button:hover,
+.submit-cancel-button:hover {
+  background: #f8fafc;
+}
+
+.submit-grievance-card {
+  width: min(100%, 800px);
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.submit-grievance-heading {
+  margin-bottom: 1.5rem;
+}
+
+.submit-eyebrow {
+  color: #c50337;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.submit-grievance-heading h1 {
+  margin: 0.35rem 0 0.5rem;
+  color: #0f172a;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  line-height: 1.2;
+}
+
+.submit-grievance-heading p {
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.submit-grievance-heading .submit-account {
+  margin-top: 0.5rem;
+  color: #c50337;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.submit-success {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.85rem;
+}
+
+.submit-error {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.submit-grievance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.submit-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.submit-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.submit-field-full {
+  grid-column: 1 / -1;
+}
+
+.submit-urgency-field {
+  align-items: center;
+  text-align: center;
+}
+
+.submit-urgency-options {
+  width: min(100%, 760px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-inline: auto;
+}
+
+.submit-urgency-option {
+  min-width: 0;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.submit-urgency-option[aria-pressed="true"] {
+  border-color: #c50337;
+  background: #fff1f2;
+  box-shadow: 0 0 0 1px #c50337;
+}
+
+.submit-urgency-option:focus-visible {
+  outline: 2px solid rgba(197, 3, 55, 0.3);
+  outline-offset: 2px;
+}
+
+.submit-urgency-option > span {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.submit-urgency-option > small {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.submit-field input,
+.submit-field textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 0.75rem 0.85rem;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.submit-field textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.submit-field input:focus,
+.submit-field textarea:focus {
+  outline: 2px solid rgba(197, 3, 55, 0.18);
+  border-color: #c50337;
+}
+
+.submit-category-control {
+  position: relative;
+  z-index: 1;
+}
+
+.submit-category-trigger {
+  width: 100%;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #111111;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.submit-category-trigger:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.submit-category-trigger.is-open {
+  border-radius: 10px 10px 0 0;
+}
+
+.submit-category-chevron {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #111111;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: transform 140ms ease-out;
+}
+
+.submit-category-trigger.is-open .submit-category-chevron {
+  transform: rotate(180deg);
+}
+
+.submit-category-options {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #111111;
+  border-top: 1px solid #d4d4d8;
+  border-radius: 0 0 10px 10px;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+  scrollbar-color: #111111 #f4f4f5;
+  scrollbar-width: thin;
+}
+
+.submit-category-options::-webkit-scrollbar {
+  width: 8px;
+}
+
+.submit-category-options::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+
+.submit-category-options::-webkit-scrollbar-thumb {
+  border: 2px solid #f4f4f5;
+  border-radius: 8px;
+  background: #111111;
+}
+
+.submit-category-option {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.submit-category-option:hover,
+.submit-category-option.is-active {
+  background: #f1f1f1;
+}
+
+.submit-category-option[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.submit-field-error {
+  color: #991b1b;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.submit-file-picker {
+  position: relative;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+}
+
+.submit-file-picker:hover {
+  border-color: #94a3b8;
+  background: #ffffff;
+}
+
+.submit-file-picker:focus-within {
+  border-color: #c50337;
+  outline: 2px solid rgba(197, 3, 55, 0.18);
+  outline-offset: 2px;
+}
+
+.submit-file-picker-button {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 600;
+}
+
+.submit-file-picker-status {
+  min-width: 0;
+  overflow: hidden;
+  color: #64748b;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.submit-field .submit-image-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.submit-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.submit-image-preview img {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.submit-image-preview > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.submit-image-preview span {
+  max-width: 100%;
+  color: #334155;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.submit-image-preview button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #991b1b;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-field small {
+  align-self: flex-end;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.submit-field .submit-urgency-option > small {
+  align-self: stretch;
+}
+
+.submit-urgency-field > small {
+  align-self: center;
+  max-width: 760px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.submit-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #475569;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.submit-confirmation input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: #c50337;
+}
+
+.submit-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.submit-send-button {
+  border: 0;
+  border-radius: 9px;
+  background: #c50337;
+  color: #ffffff;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-send-button:hover:not(:disabled) {
+  background: #02060e;
+}
+
+.submit-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .submit-urgency-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .submit-grievance-page {
+    padding: 0 1rem 2rem;
+  }
+
+  .submit-grievance-header {
+    min-height: 64px;
+    margin: 0 -1rem 1.25rem;
+    padding: 0 1rem;
+  }
+
+  .submit-back-button {
+    font-size: 0.75rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .submit-grievance-card {
+    padding: 1.25rem;
+  }
+
+  .submit-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.submit-grievance-page--embedded {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.submit-grievance-page--embedded .submit-grievance-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}

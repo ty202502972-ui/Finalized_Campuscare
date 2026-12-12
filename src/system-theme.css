@@ -1,0 +1,109 @@
+.campuscare-landing {
+  --campuscare-crimson: #e01612;
+  --campuscare-crimson-dark: #a70d09;
+  --campuscare-crimson-soft: #3a100e;
+  --campuscare-ink: #f5eeeb;
+  --campuscare-muted: #b9a7a3;
+  --campuscare-surface: #1a0d0b;
+  --campuscare-canvas: #0b0302;
+  --campuscare-border: #48231f;
+  background-color: var(--campuscare-canvas);
+}
+
+.campuscare-landing ::selection {
+  background: var(--campuscare-crimson);
+  color: #fff;
+}
+
+.campuscare-landing [class~="bg-[#c50337]"] {
+  background-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="text-[#c50337]"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="border-[#c50337]"] {
+  border-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="caret-[#c50337]"] {
+  caret-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="hover:bg-[#02060e]"]:hover {
+  background-color: var(--campuscare-crimson-dark) !important;
+}
+
+.campuscare-landing [class~="text-[#00A3FF]"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing .landing-background-art {
+  background-color: var(--campuscare-canvas);
+}
+
+.campuscare-landing .landing-header,
+.campuscare-landing .landing-header.is-scrolled {
+  border-color: rgb(255 255 255 / 12%);
+  background-color: rgb(11 3 2 / 92%);
+}
+
+.campuscare-landing article,
+.campuscare-landing aside,
+.campuscare-landing #contact > div > div,
+.campuscare-landing main > section[class*="rounded-3xl"],
+.campuscare-landing #community > div.rounded-2xl,
+.campuscare-landing #faq > div > div.rounded-2xl,
+.campuscare-landing .landing-nav-links {
+  border-color: var(--campuscare-border) !important;
+  background-color: rgb(26 13 11 / 94%) !important;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 34%);
+}
+
+.campuscare-landing article span[class*="bg-slate-100"],
+.campuscare-landing .landing-menu-toggle {
+  border-color: var(--campuscare-border);
+  background-color: #29120f !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing #contact input,
+.campuscare-landing #contact textarea {
+  border-color: var(--campuscare-border) !important;
+  background-color: #100605 !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing #contact input:focus,
+.campuscare-landing #contact textarea:focus {
+  background-color: #180a08 !important;
+}
+
+.campuscare-landing .landing-nav-link:hover {
+  background-color: rgb(224 22 18 / 16%) !important;
+}
+
+.campuscare-landing .landing-header > button:last-child:hover {
+  box-shadow: 0 6px 16px rgb(224 22 18 / 24%);
+}
+
+.campuscare-landing [class~="bg-white"] {
+  border-color: var(--campuscare-border);
+  background-color: var(--campuscare-surface) !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing [class~="bg-rose-50"] {
+  background-color: var(--campuscare-crimson-soft) !important;
+}
+
+.campuscare-landing [class~="border-rose-100"] {
+  border-color: var(--campuscare-border) !important;
+}
+
+.campuscare-landing [class~="text-rose-600"],
+.campuscare-landing [class~="text-rose-500"],
+.campuscare-landing [class~="focus-visible:outline-rose-600"] {
+  color: var(--campuscare-crimson) !important;
+}

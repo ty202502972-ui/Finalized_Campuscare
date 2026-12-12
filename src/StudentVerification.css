@@ -1,0 +1,263 @@
+.dashboard-container .student-verification-embedded {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-card {
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.dashboard-container .student-verification-embedded .student-verification-title {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-description {
+  margin: 0.3rem 0 0;
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-note {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-step {
+  margin: 1rem 0 0;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-step > * + * {
+  margin-top: 0.75rem;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-step-title {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-send,
+.dashboard-container .student-verification-embedded .student-verification-continue {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #c50337;
+  border-radius: 0.625rem;
+  background: #c50337;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-send:hover:not(:disabled),
+.dashboard-container .student-verification-embedded .student-verification-continue:hover {
+  background: #02060e;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-code-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-code-input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-verify,
+.dashboard-container .student-verification-embedded .student-verification-upload {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-verify:hover:not(:disabled),
+.dashboard-container .student-verification-embedded .student-verification-upload:hover {
+  background: #f8fafc;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-message {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-review {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  color: #c50337;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.dashboard-container .student-verification-embedded .student-verification-actions .student-verification-message {
+  margin: 0;
+}
+
+.student-submit-blocked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.student-submit-blocked-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.student-submit-blocked-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.student-submit-blocked h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.student-submit-blocked p {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.student-submit-blocked-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.student-submit-blocked-link:hover {
+  color: #475569;
+}
+
+@media (max-width: 600px) {
+  .student-verification-page {
+    min-height: 100vh;
+    min-height: 100svh;
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+
+  .student-verification-page > section {
+    padding: 1.1rem;
+    border-radius: 1rem;
+  }
+
+  .dashboard-container .student-verification-embedded .student-verification-card {
+    padding: 1rem;
+  }
+
+  .student-verification-page .student-verification-code-form,
+  .dashboard-container .student-verification-embedded .student-verification-code-form {
+    flex-wrap: wrap;
+  }
+
+  .student-verification-page .student-verification-code-input,
+  .dashboard-container .student-verification-embedded .student-verification-code-input {
+    flex-basis: 100%;
+  }
+
+  .student-verification-page .student-verification-verify,
+  .dashboard-container .student-verification-embedded .student-verification-verify {
+    width: 100%;
+  }
+
+  .dashboard-container .student-verification-embedded .student-verification-step {
+    padding: 0.85rem;
+  }
+
+  .dashboard-container .student-verification-embedded .student-verification-actions,
+  .student-submit-blocked {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

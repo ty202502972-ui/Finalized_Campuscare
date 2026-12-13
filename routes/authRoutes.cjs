@@ -3,7 +3,16 @@ const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const db = require('../config/db.cjs');
 const { verifyBcryptPassword } = require('../config/passwordAuth.cjs');
-const { getResendConfig, sendResendEmail } = require('../config/resend.cjs');
+const { getResendConfig } = require('../config/resend.cjs');
+const { getBrevoConfig } = require('../config/brevo.cjs');
+const { getGmailSmtpConfig } = require('../config/gmailSmtp.cjs');
+const { sendOtpEmail } = require('../config/passwordResetEmail.cjs');
+const {
+  createPasswordResetCode,
+  hashPasswordResetCode,
+  isWmsuEmailAddress,
+  verifyPasswordResetCode,
+} = require('../config/passwordReset.cjs');
 const createRequestRateLimiter = require('../middleware/requestRateLimit.cjs');
 const { requireSuperAdmin } = require('../middleware/authMiddleware.cjs');
 const { ADMIN_ROLES, ROLES, canManageAccountRole } = require('../middleware/rolePermissions.cjs');
@@ -24,6 +33,8 @@ const ACCOUNT_ID_PATTERN = /^[a-zA-Z0-9-]{1,20}$/;
 const OTP_EXPIRY_MS = 10 * 60 * 1000;
 const OTP_SEND_LIMIT = 5;
 const OTP_MAX_ATTEMPTS = 5;
+const PASSWORD_RESET_EXPIRY_MS = 15 * 60 * 1000;
+const PASSWORD_RESET_MAX_ATTEMPTS = 5;
 const SUPERADMIN_EMAIL = 'superadmin@wmsu.edu.ph';
 const corAttachmentPattern = /^(data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,)[A-Za-z0-9+/]+={0,2}$/;
 const limitLoginRequests = createRequestRateLimiter({
@@ -41,6 +52,20 @@ const limitRegistrationRequests = createRequestRateLimiter({
   action: 'registration',
   limit: 20,
   windowMs: 60 * 60 * 1000,
+});
+const limitPasswordResetRequests = createRequestRateLimiter({
+  database: db,
+  action: 'password_reset_request',
+  limit: 5,
+  windowMs: 60 * 60 * 1000,
+  getIdentity: (req) => String(req.body?.email || '').trim().toLowerCase().slice(0, 120),
+});
+const limitPasswordResetAttempts = createRequestRateLimiter({
+  database: db,
+  action: 'password_reset_attempt',
+  limit: 10,
+  windowMs: 15 * 60 * 1000,
+  getIdentity: (req) => String(req.body?.email || '').trim().toLowerCase().slice(0, 120),
 });
 
 const formatUser = (user) => ({
@@ -556,10 +581,12 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
   if (req.user.role !== 'student') {
     return res.json({ message: 'Administrators do not require student email verification.' });
   }
+  const gmailConfig = getGmailSmtpConfig();
   const resendConfig = getResendConfig();
-  if (!resendConfig) {
+  const brevoConfig = getBrevoConfig();
+  if (!gmailConfig && !resendConfig && !brevoConfig) {
     return res.status(503).json({
-      message: 'Email verification is unavailable. Configure RESEND_API_KEY and a verified RESEND_FROM sender.',
+      message: 'Email verification is unavailable. Configure an email provider: RESEND_API_KEY and RESEND_FROM, BREVO_API_KEY and BREVO_FROM, or GMAIL_USER and GMAIL_APP_PASSWORD.',
     });
   }
 
@@ -599,7 +626,7 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
     }
 
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const codeHash = hashPasswordResetCode(code);
     await db.query('DELETE FROM email_verification_codes WHERE user_id = $1', [req.user.id]);
     await db.query(
       `INSERT INTO email_verification_codes (user_id, code_hash, expires_at)
@@ -608,15 +635,16 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
     );
 
     try {
-      await sendResendEmail({
-        apiKey: resendConfig.apiKey,
-        from: resendConfig.from,
+      await sendOtpEmail({
+        gmailConfig,
+        resendConfig,
+        brevoConfig,
         to: req.sessionUser.email,
         subject: 'CampusCare email verification code',
-        text: `Your CampusCare verification code is ${code}. It expires in 10 minutes.`,
+        text: `Your CampusCare verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
       });
     } catch (error) {
-      console.error('Resend verification delivery error:', error);
+      console.error('Verification email delivery error:', error);
       try {
         await db.query(
           'DELETE FROM email_verification_codes WHERE user_id = $1 AND code_hash = $2',
@@ -626,7 +654,7 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
         console.error('Email verification code cleanup error:', cleanupError);
       }
       return res.status(503).json({
-        message: 'The email API could not deliver the code. Check your Resend API key and verified sender.',
+        message: 'The email provider could not deliver the code. Check the Gmail or Resend sender configuration.',
       });
     }
     return res.json({ message: 'A 6-digit verification code was sent to your WMSU email.' });
@@ -643,7 +671,7 @@ router.post('/verification/verify', authenticateSession, async (req, res) => {
   }
 
   try {
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const codeHash = hashPasswordResetCode(code);
     const result = await db.query(
       `DELETE FROM email_verification_codes
        WHERE user_id = $1
@@ -844,11 +872,173 @@ router.get('/departments', async (_req, res) => {
   }
 });
 
+router.post('/password/forgot', limitPasswordResetRequests, async (req, res) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const genericMessage = 'If an active account uses that email address, a reset code has been sent.';
+  const gmailConfig = getGmailSmtpConfig();
+  const resendConfig = getResendConfig();
+  const brevoConfig = getBrevoConfig();
+  if (!gmailConfig && !resendConfig && !brevoConfig) {
+    return res.status(503).json({
+      message: 'Password recovery is unavailable. Configure an email provider: RESEND_API_KEY and RESEND_FROM, BREVO_API_KEY and BREVO_FROM, or GMAIL_USER and GMAIL_APP_PASSWORD.',
+    });
+  }
+  if (!isWmsuEmailAddress(email) || email.length > 100) {
+    return res.json({ message: genericMessage });
+  }
+
+  try {
+    const userResult = await db.query(
+      'SELECT id, email FROM users WHERE lower(email) = $1 AND is_active = TRUE LIMIT 1',
+      [email],
+    );
+    const user = userResult.rows[0];
+    if (!user) return res.json({ message: genericMessage });
+
+    const resetCode = createPasswordResetCode();
+    const expiresAt = new Date(Date.now() + PASSWORD_RESET_EXPIRY_MS);
+    await db.query(
+      `INSERT INTO password_reset_codes (user_id, code_hash, expires_at, failed_attempts)
+       VALUES ($1, $2, $3, 0)
+       ON CONFLICT (user_id) DO UPDATE
+       SET code_hash = EXCLUDED.code_hash,
+           expires_at = EXCLUDED.expires_at,
+           failed_attempts = 0,
+           created_at = CURRENT_TIMESTAMP`,
+      [user.id, resetCode.hash, expiresAt],
+    );
+
+    try {
+      await sendOtpEmail({
+        gmailConfig,
+        resendConfig,
+        brevoConfig,
+        to: user.email,
+        subject: 'CampusCare password reset code',
+        text: `Your CampusCare password reset code is ${resetCode.code}. It expires in 15 minutes. If you did not request this, you can ignore this email.`,
+      });
+    } catch (error) {
+      console.error('Password reset email delivery error:', error);
+      try {
+        await db.query(
+          'DELETE FROM password_reset_codes WHERE user_id = $1 AND code_hash = $2',
+          [user.id, resetCode.hash],
+        );
+      } catch (cleanupError) {
+        console.error('Password reset code cleanup error:', cleanupError);
+      }
+      return res.status(503).json({
+        message: 'The configured email provider could not deliver the reset code. Check its credentials and sender configuration.',
+      });
+    }
+
+    return res.json({ message: genericMessage });
+  } catch (error) {
+    console.error('Password reset request error:', error);
+    return res.status(500).json({ message: 'Unable to request a password reset.' });
+  }
+});
+
+router.post('/password/reset', limitPasswordResetAttempts, async (req, res) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+  const { password, confirm_password: confirmPassword } = req.body || {};
+  if (
+    !isWmsuEmailAddress(email)
+    || email.length > 100
+    || !/^\d{6}$/.test(code)
+    || typeof password !== 'string'
+    || password.length < PASSWORD_MIN_LENGTH
+    || Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES
+  ) {
+    return res.status(400).json({
+      message: 'Enter a valid WMSU email address, 6-digit reset code, and a password between 8 and 72 bytes.',
+    });
+  }
+  if (password !== confirmPassword) {
+    return res.status(400).json({ message: 'Passwords do not match.' });
+  }
+
+  let client;
+  let transactionStarted = false;
+  try {
+    client = await db.connect();
+    await client.query('BEGIN');
+    transactionStarted = true;
+    const resetResult = await client.query(
+      `SELECT reset.user_id, reset.code_hash, reset.expires_at, reset.failed_attempts
+       FROM password_reset_codes reset
+       JOIN users u ON u.id = reset.user_id
+       WHERE lower(u.email) = $1 AND u.is_active = TRUE
+       FOR UPDATE OF reset`,
+      [email],
+    );
+    const reset = resetResult.rows[0];
+    if (!reset) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(400).json({ message: 'The email or reset code is invalid or expired.' });
+    }
+
+    if (new Date(reset.expires_at).getTime() <= Date.now()) {
+      await client.query('DELETE FROM password_reset_codes WHERE user_id = $1', [reset.user_id]);
+      await client.query('COMMIT');
+      transactionStarted = false;
+      return res.status(400).json({ message: 'The email or reset code is invalid or expired.' });
+    }
+
+    if (!verifyPasswordResetCode(code, reset.code_hash)) {
+      const failedAttempts = Number(reset.failed_attempts) + 1;
+      if (failedAttempts >= PASSWORD_RESET_MAX_ATTEMPTS) {
+        await client.query('DELETE FROM password_reset_codes WHERE user_id = $1', [reset.user_id]);
+      } else {
+        await client.query(
+          'UPDATE password_reset_codes SET failed_attempts = $1 WHERE user_id = $2',
+          [failedAttempts, reset.user_id],
+        );
+      }
+      await client.query('COMMIT');
+      transactionStarted = false;
+      return res.status(400).json({ message: 'The email or reset code is invalid or expired.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const updatedUser = await client.query(
+      `UPDATE users
+       SET password_hash = $1, must_change_password = FALSE
+       WHERE id = $2 AND is_active = TRUE
+       RETURNING id`,
+      [passwordHash, reset.user_id],
+    );
+    if (updatedUser.rowCount !== 1) {
+      throw new Error('The active user account disappeared during password reset.');
+    }
+    await client.query('DELETE FROM user_sessions WHERE user_id = $1', [reset.user_id]);
+    await client.query('DELETE FROM password_reset_codes WHERE user_id = $1', [reset.user_id]);
+    await client.query('COMMIT');
+    transactionStarted = false;
+    return res.json({ message: 'Password reset successfully. You can now sign in.' });
+  } catch (error) {
+    if (client && transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        console.error('Password reset rollback error:', rollbackError);
+      }
+    }
+    console.error('Password reset error:', error);
+    return res.status(500).json({ message: 'Unable to reset your password.' });
+  } finally {
+    if (client) client.release();
+  }
+});
+
 // ==========================================
 // REGISTER ROUTE (POST /api/auth/register)
 // ==========================================
 router.post('/register', limitRegistrationRequests, async (req, res) => {
-  const { id, first_name, last_name, full_name, email, password } = req.body || {};
+  const { id, first_name, middle_name, last_name, full_name, email, password } = req.body || {};
+  const confirmPassword = req.body?.confirm_password;
   const rawDepartmentId = req.body?.department_id ?? req.body?.departmentId;
   const departmentId = (rawDepartmentId === undefined || rawDepartmentId === null || rawDepartmentId === '')
     ? null
@@ -857,16 +1047,19 @@ router.post('/register', limitRegistrationRequests, async (req, res) => {
     ? id.trim().replace(/^(\d{4})(\d{4,5})$/, '$1-$2')
     : '';
   const firstName = typeof first_name === 'string' ? first_name.trim() : '';
+  const middleName = typeof middle_name === 'string' ? middle_name.trim() : '';
   const lastName = typeof last_name === 'string' ? last_name.trim() : '';
-  const fullName = typeof full_name === 'string'
-    ? full_name.trim()
-    : [firstName, lastName].filter(Boolean).join(' ');
+  const hasStructuredName = Boolean(firstName || middleName || lastName);
+  const fullName = hasStructuredName
+    ? [firstName, middleName, lastName].filter(Boolean).join(' ')
+    : typeof full_name === 'string' ? full_name.trim() : '';
   const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
   if (
     !STUDENT_ID_PATTERN.test(studentId) ||
     !fullName ||
     fullName.length > 100 ||
+    (hasStructuredName && (!firstName || !lastName)) ||
     !WMSU_EMAIL_PATTERN.test(normalizedEmail) ||
     (departmentId !== null && (!Number.isInteger(departmentId) || departmentId < 1)) ||
     typeof password !== 'string' ||
@@ -876,6 +1069,10 @@ router.post('/register', limitRegistrationRequests, async (req, res) => {
     return res.status(400).json({
       message: 'Enter a valid student ID, first name, last name, WMSU email, and a password between 8 and 72 bytes.',
     });
+  }
+
+  if (typeof confirmPassword !== 'string' || password !== confirmPassword) {
+    return res.status(400).json({ message: 'Passwords do not match.' });
   }
 
   if (normalizedEmail === SUPERADMIN_EMAIL) {

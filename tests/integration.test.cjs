@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 // End-to-end API integration tests. They boot the real server against a real
@@ -56,6 +57,27 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     assert.equal(res.status, 200, `login failed for ${identifier}`);
     await res.json().catch(() => {});
     return (res.headers.get('set-cookie') || '').split(';')[0];
+  };
+
+  // OTP integration tests run against the non-production Gmail capture
+  // hook: each OTP email the server "sends" is appended to this file as
+  // JSON (from the Gmail sender to the WMSU recipient) instead of going
+  // to real Gmail. Skipped unless CAMPUSCARE_OTP_CAPTURE_FILE is set.
+  const otpCapturePath = process.env.CAMPUSCARE_OTP_CAPTURE_FILE || '';
+  const readLatestCapturedOtpMail = (to, subjectPart) => {
+    if (!otpCapturePath || !fs.existsSync(otpCapturePath)) return null;
+    const lines = fs.readFileSync(otpCapturePath, 'utf8').split('\n').filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      try {
+        const mail = JSON.parse(lines[i]);
+        if (mail.to === to && String(mail.subject).includes(subjectPart)) return mail;
+      } catch { /* ignore partial line */ }
+    }
+    return null;
+  };
+  const extractOtpCode = (mail) => {
+    const match = /\b(\d{6})\b/.exec(String(mail?.text || ''));
+    return match ? match[1] : null;
   };
 
   test.before(async () => {
@@ -207,13 +229,27 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     const registered = await api('POST', '/api/auth/register', null, {
       id: registeredStudentId,
       first_name: 'Dept',
+      middle_name: 'Marie',
       last_name: 'Tester',
       email: `dept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: departmentId,
     });
     assert.equal(registered.status, 201, registered.text.slice(0, 200));
     assert.equal(registered.json.user.department_id, departmentId);
+    assert.equal(registered.json.user.full_name, 'Dept Marie Tester');
+
+    const mismatchedPasswords = await api('POST', '/api/auth/register', null, {
+      id: `2099-${numericBase + 2}`,
+      first_name: 'Password',
+      last_name: 'Mismatch',
+      email: `mismatch-${runId}@wmsu.edu.ph`,
+      password: 'StudentPass1',
+      confirm_password: 'DifferentPass1',
+    });
+    assert.equal(mismatchedPasswords.status, 400);
+    assert.match(mismatchedPasswords.json.message, /passwords do not match/i);
 
     const bogus = await api('POST', '/api/auth/register', null, {
       id: `2099-${numericBase + 1}`,
@@ -221,6 +257,7 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
       last_name: 'Dept',
       email: `baddept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: 999999,
     });
     assert.equal(bogus.status, 400, bogus.text.slice(0, 200));
@@ -312,5 +349,67 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     const session = await api('GET', '/api/auth/session', temporaryCookie);
     assert.equal(session.status, 200);
     assert.equal(session.json.user.mustChangePassword, false);
+  });
+
+  test('verification OTP goes from the Gmail sender to the WMSU recipient and verifies', { skip: !otpCapturePath && 'set CAMPUSCARE_OTP_CAPTURE_FILE (capture mode) to run OTP integration tests' }, async () => {
+    // The preceding test changed the student's password and revoked the
+    // seeded studentCookie, so authenticate afresh with the new password.
+    const otpCookie = await login(studentEmail, 'StudentNewPass2');
+    const sent = await api('POST', '/api/auth/verification/send', otpCookie);
+    assert.equal(sent.status, 200, sent.text.slice(0, 200));
+
+    const mail = readLatestCapturedOtpMail(studentEmail, 'verification code');
+    assert.ok(mail, 'expected a captured verification email to the WMSU recipient');
+    assert.match(mail.from, /<[^>]+@gmail\.com>/, 'OTP must be sent from the Gmail account');
+    assert.equal(mail.to, studentEmail);
+    const code = extractOtpCode(mail);
+    assert.ok(code, 'verification email should contain a 6-digit code');
+
+    const wrongCode = code === '000000' ? '111111' : '000000';
+    const wrong = await api('POST', '/api/auth/verification/verify', otpCookie, { code: wrongCode });
+    assert.equal(wrong.status, 400);
+
+    const verified = await api('POST', '/api/auth/verification/verify', otpCookie, { code });
+    assert.equal(verified.status, 200, verified.text.slice(0, 200));
+    assert.equal(verified.json.user.emailVerified, true);
+  });
+
+  // NOTE: must run last in this suite — a successful reset revokes all of
+  // the student's sessions, including studentCookie used above.
+  test('password reset OTP goes from the Gmail sender to the WMSU recipient and resets the password', { skip: !otpCapturePath && 'set CAMPUSCARE_OTP_CAPTURE_FILE (capture mode) to run OTP integration tests' }, async () => {
+    const forgot = await api('POST', '/api/auth/password/forgot', null, { email: studentEmail });
+    assert.equal(forgot.status, 200, forgot.text.slice(0, 200));
+    assert.match(forgot.json.message, /email address/);
+
+    const mail = readLatestCapturedOtpMail(studentEmail, 'password reset code');
+    assert.ok(mail, 'expected a captured reset email to the WMSU recipient');
+    assert.match(mail.from, /<[^>]+@gmail\.com>/, 'OTP must be sent from the Gmail account');
+    assert.equal(mail.to, studentEmail);
+    const code = extractOtpCode(mail);
+    assert.ok(code, 'reset email should contain a 6-digit code');
+
+    const wrongCode = code === '000000' ? '111111' : '000000';
+    const wrong = await api('POST', '/api/auth/password/reset', null, {
+      email: studentEmail,
+      code: wrongCode,
+      password: 'StudentResetPass3',
+      confirm_password: 'StudentResetPass3',
+    });
+    assert.equal(wrong.status, 400);
+
+    const reset = await api('POST', '/api/auth/password/reset', null, {
+      email: studentEmail,
+      code,
+      password: 'StudentResetPass3',
+      confirm_password: 'StudentResetPass3',
+    });
+    assert.equal(reset.status, 200, reset.text.slice(0, 200));
+
+    const revoked = await api('GET', '/api/auth/session', studentCookie);
+    assert.equal(revoked.status, 401, 'password reset must revoke existing sessions');
+
+    const newCookie = await login(studentEmail, 'StudentResetPass3');
+    const session = await api('GET', '/api/auth/session', newCookie);
+    assert.equal(session.status, 200);
   });
 });

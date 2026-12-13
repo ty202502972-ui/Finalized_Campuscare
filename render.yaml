@@ -1,0 +1,65 @@
+# Render Blueprint — API backend for the split $0 deployment.
+# Frontend (Vite build in dist/) is hosted on Vercel; see vercel.json
+# and DEPLOY.md. This service still serves dist/ itself as a fallback,
+# so it also works standalone at its onrender.com URL.
+#
+# Reality check behind these choices:
+# - Render FREE web services block outbound SMTP ports (25/465/587), so
+#   Gmail OTP sending cannot work there. OTP goes over HTTPS instead:
+#   Brevo by default (single verified sender, no custom domain needed),
+#   or Resend if you have a verified sending domain (set
+#   OTP_EMAIL_PROVIDER=resend). Gmail stays only as a last fallback.
+# - Render's FREE Postgres expires after 30 days and is deleted, so the
+#   database is EXTERNAL free Postgres (Neon/Supabase). Set DATABASE_URL
+#   to that provider's POOLED connection string with ?sslmode=require.
+#   Run `npm run db:init` locally against the provider's DIRECT string.
+# - Free web services spin down after ~15 minutes idle and wake on the
+#   next request (~1 minute). The frontend retries safe GETs while the
+#   service wakes; first login/OTP after idle may need one retry.
+#
+# Secrets (sync: false) are prompted by Render at blueprint sync time
+# and stored in Render's env vars — never commit real values here.
+services:
+  - type: web
+    name: campuscare
+    runtime: node
+    plan: free
+    # --include=dev matters: with NODE_ENV=production, plain
+    # `npm install` omits devDependencies and the Vite build fails.
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # brevo = no custom domain needed. Switch to "resend" only if
+      # RESEND_FROM uses a domain verified in Resend.
+      - key: OTP_EMAIL_PROVIDER
+        value: brevo
+      # Frontend origin(s) allowed to call this API with credentials,
+      # e.g. https://campuscare.vercel.app (set after first Vercel deploy).
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Split deployment is cross-site, so the session cookie must be
+      # SameSite=None (browser also requires Secure). Use "lax" only if
+      # you serve the frontend from this Render service itself.
+      - key: SESSION_COOKIE_SAMESITE
+        value: none
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: OTP_HASH_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false

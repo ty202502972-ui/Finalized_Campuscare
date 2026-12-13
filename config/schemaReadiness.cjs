@@ -2,6 +2,7 @@ const REQUIRED_TABLES = Object.freeze([
   'departments',
   'users',
   'email_verification_codes',
+  'password_reset_codes',
   'user_sessions',
   'request_rate_limits',
   'admin_audit_log',

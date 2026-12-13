@@ -114,6 +114,32 @@ const initializeDatabase = async () => {
       ADD COLUMN IF NOT EXISTS failed_attempts SMALLINT NOT NULL DEFAULT 0
     `);
     await client.query(`
+      CREATE TABLE IF NOT EXISTS password_reset_codes (
+        user_id VARCHAR(20) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        code_hash CHAR(64) NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        failed_attempts SMALLINT NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS password_reset_codes_expires_at_idx
+      ON password_reset_codes (expires_at)
+    `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS request_rate_limits (
+        key_hash CHAR(64) PRIMARY KEY,
+        action VARCHAR(40) NOT NULL,
+        window_started_at TIMESTAMPTZ NOT NULL,
+        request_count INTEGER NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS request_rate_limits_updated_at_idx
+      ON request_rate_limits (updated_at)
+    `);
+    await client.query(`
       CREATE TABLE IF NOT EXISTS user_sessions (
         token_hash CHAR(64) PRIMARY KEY,
         user_id VARCHAR(20) NOT NULL REFERENCES users(id) ON DELETE CASCADE,

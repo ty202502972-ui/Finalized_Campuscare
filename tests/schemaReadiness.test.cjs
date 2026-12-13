@@ -48,6 +48,17 @@ test('verifyDatabaseSchema reports missing tables such as request_rate_limits', 
   assert.deepEqual(result.missingTables, ['request_rate_limits']);
 });
 
+test('verifyDatabaseSchema reports a missing password reset codes table', async () => {
+  const presentTables = REQUIRED_TABLES.filter((name) => name !== 'password_reset_codes');
+  const result = await verifyDatabaseSchema({
+    async query() {
+      return { rows: presentTables.map((table_name) => ({ table_name })) };
+    },
+  });
+
+  assert.deepEqual(result.missingTables, ['password_reset_codes']);
+});
+
 test('readiness handler returns 200 when schema is complete and 503 when tables are missing or DB fails', async () => {
   const completeRes = createMockResponse();
   await createReadinessHandler({

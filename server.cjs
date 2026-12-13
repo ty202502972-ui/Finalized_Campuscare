@@ -70,6 +70,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const cleanupExpiredRecords = async () => {
   await db.query('DELETE FROM user_sessions WHERE expires_at <= CURRENT_TIMESTAMP');
   await db.query('DELETE FROM email_verification_codes WHERE expires_at <= CURRENT_TIMESTAMP');
+  await db.query('DELETE FROM password_reset_codes WHERE expires_at <= CURRENT_TIMESTAMP');
   await db.query(
     `DELETE FROM request_rate_limits
      WHERE updated_at <= CURRENT_TIMESTAMP - INTERVAL '1 day'`,

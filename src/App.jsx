@@ -8,6 +8,7 @@ import ladyJusticeCutout from './assets/lady-justice-cutout.png';
 import CampusCareLanding from './CampusCareLanding.jsx';
 import FirstLoginPasswordChange from './FirstLoginPasswordChange.jsx';
 import PrivacyNotice from './PrivacyNotice.jsx';
+import PortalSkeleton from './PortalSkeleton.jsx';
 
 // Code-split the role-specific/heavy views so students don't download the
 // admin queue (incl. analytics + PDF builder) or the superadmin console,
@@ -20,11 +21,7 @@ const SubmitGrievance = lazy(() => import('./SubmitGrievance.jsx'));
 const GrievanceQueue = lazy(() => import('./GrievanceQueue.jsx'));
 const SuperadminConsole = lazy(() => import('./SuperadminConsole.jsx'));
 
-const viewLoadingFallback = (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-600" role="status">
-    Loading…
-  </div>
-);
+const viewLoadingFallback = <PortalSkeleton label="Loading your CampusCare portal" />;
 import { apiRequest } from './apiClient.js';
 import useScrollReveal from './useScrollReveal.js';
 
@@ -121,9 +118,16 @@ export default function App() {
   const [notification, setNotification] = useState(null);
   const [authSession, setAuthSession] = useState(null);
   const [currentView, setCurrentView] = useState(getInitialView);
+  const [landingTheme, setLandingTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('campuscare.landingTheme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [dashboardUser, setDashboardUser] = useState(null);
   const [dashboardTab, setDashboardTab] = useState('Dashboard');
-  const [savedGrievanceState, setSavedGrievanceState] = useState({ grievances: [], error: '' });
+  const [savedGrievanceState, setSavedGrievanceState] = useState({ grievances: [], error: '', loading: true });
   useScrollReveal(
     `${currentView}:${isAuthLoading ? 'loading' : 'ready'}`,
     !isAuthLoading && !['dashboard', 'admin', 'superadmin'].includes(currentView),
@@ -239,13 +243,14 @@ export default function App() {
       try {
         const result = await apiRequest('/api/complaints');
         if (active) {
-          setSavedGrievanceState({ grievances: result.complaints, error: '' });
+          setSavedGrievanceState({ grievances: result.complaints, error: '', loading: false });
         }
       } catch (error) {
         if (active) {
           setSavedGrievanceState((previousState) => ({
             ...previousState,
             error: error instanceof Error ? error.message : 'Unable to load complaints.',
+            loading: false,
           }));
         }
       }
@@ -283,7 +288,7 @@ export default function App() {
       setAuthSession(null);
       setDashboardUser(null);
       setDashboardTab('Dashboard');
-      setSavedGrievanceState({ grievances: [], error: '' });
+      setSavedGrievanceState({ grievances: [], error: '', loading: true });
       setCurrentView('login');
       window.location.hash = '#login';
     }
@@ -292,6 +297,15 @@ export default function App() {
   const handleLandingLogin = () => {
     setCurrentView('login');
     window.location.hash = '#login';
+  };
+
+  const handleLandingThemeChange = (nextTheme) => {
+    setLandingTheme(nextTheme);
+    try {
+      window.localStorage.setItem('campuscare.landingTheme', nextTheme);
+    } catch {
+      // Retain the in-memory theme if browser storage is unavailable.
+    }
   };
 
   const handleGoToLanding = () => {
@@ -332,6 +346,7 @@ export default function App() {
     });
     const savedGrievance = result.complaint;
     setSavedGrievanceState((previousState) => ({
+      ...previousState,
       grievances: [
         savedGrievance,
         ...previousState.grievances.filter((grievance) => grievance.id !== savedGrievance.id),
@@ -355,6 +370,7 @@ export default function App() {
     );
     const updatedGrievance = result.complaint;
     setSavedGrievanceState((previousState) => ({
+      ...previousState,
       grievances: previousState.grievances.map((grievance) => (
         grievance.id === updatedGrievance.id ? updatedGrievance : grievance
       )),
@@ -374,6 +390,7 @@ export default function App() {
     );
     const withdrawnGrievance = result.complaint;
     setSavedGrievanceState((previousState) => ({
+      ...previousState,
       grievances: previousState.grievances.map((grievance) => (
         grievance.id === withdrawnGrievance.id ? withdrawnGrievance : grievance
       )),
@@ -384,6 +401,7 @@ export default function App() {
 
   const handleComplaintStatusUpdate = (updatedComplaint) => {
     setSavedGrievanceState((previousState) => ({
+      ...previousState,
       grievances: previousState.grievances.map((grievance) => (
         grievance.id === updatedComplaint.id ? updatedComplaint : grievance
       )),
@@ -413,6 +431,7 @@ export default function App() {
       const session = { user: mapApiUser(user) };
       setAuthSession(session);
       setDashboardUser(session.user);
+      setSavedGrievanceState({ grievances: [], error: '', loading: true });
       const mappedUser = mapApiUser(user);
       setPassword('');
       const destination = mappedUser.mustChangePassword
@@ -448,11 +467,9 @@ export default function App() {
     window.location.hash = `#${destination}`;
   };
 
-  if (isAuthLoading) {
+  if (isAuthLoading && protectedViews.has(currentView)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-600" role="status">
-        Checking your session…
-      </div>
+      <PortalSkeleton label="Checking your secure CampusCare session" />
     );
   }
 
@@ -507,6 +524,8 @@ export default function App() {
       <div className="app-view-transition">
         <CampusCareLanding
           onLogin={handleLandingLogin}
+          theme={landingTheme}
+          onThemeChange={handleLandingThemeChange}
         />
       </div>
     );
@@ -576,6 +595,7 @@ export default function App() {
           user={dashboardUser}
           grievances={savedGrievanceState.grievances}
           grievanceError={savedGrievanceState.error}
+          grievancesLoading={savedGrievanceState.loading}
           onSubmitGrievance={handleSaveGrievance}
           onVerificationStatusChange={handleVerificationStatusChange}
           onUpdateGrievance={handleUpdateGrievance}
@@ -605,7 +625,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-view-transition login-page min-h-screen w-full bg-[#f3f4f6] flex items-center justify-center p-4 md:p-8 antialiased">
+    <div data-theme={landingTheme} className="app-view-transition login-page min-h-screen w-full bg-[#f3f4f6] flex items-center justify-center p-4 md:p-8 antialiased">
       <div className="w-full max-w-[1080px] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[640px] border border-gray-100" data-scroll-reveal>
         <a
           href="#landing"
@@ -626,7 +646,7 @@ export default function App() {
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
               Welcome Home,
               <br />
-              <span className="text-[#00A3FF]">Crimsons.</span>
+              <span className="login-hero-accent">Crimsons.</span>
             </h1>
 
             <p className="text-gray-200 text-xs sm:text-sm leading-relaxed max-w-md font-normal opacity-90">

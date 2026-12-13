@@ -1,0 +1,305 @@
+.student-portal-preview {
+  display: grid;
+  gap: 1.25rem;
+  color: #172033;
+}
+
+.student-portal-preview__back {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.student-portal-preview__back:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.student-portal-preview__header,
+.student-portal-preview__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.student-portal-preview__header h2 {
+  margin: 0.25rem 0 0;
+  color: #172033;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+}
+
+.student-portal-preview__header p,
+.student-portal-preview__section-heading p {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+  font-size: var(--cc-text-small, 0.9375rem);
+}
+
+.student-portal-preview__eyebrow {
+  color: #c50337;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.student-portal-preview__readonly {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+}
+
+.student-portal-preview__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 0.85rem;
+  background: #eff6ff;
+  color: #1e3a8a;
+  line-height: 1.5;
+}
+
+.student-portal-preview__notice svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.student-portal-preview__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.student-portal-preview__metrics article,
+.student-portal-preview__profile,
+.student-portal-preview__case-list,
+.student-portal-preview__empty {
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+}
+
+.student-portal-preview__metrics article {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1.15rem;
+}
+
+.student-portal-preview__metrics span {
+  color: #64748b;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 650;
+}
+
+.student-portal-preview__metrics strong {
+  color: #172033;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.student-portal-preview__profile {
+  padding: 1.25rem;
+}
+
+.student-portal-preview h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 1.15rem;
+}
+
+.student-portal-preview__profile dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 1rem 0 0;
+}
+
+.student-portal-preview__profile dl > div,
+.student-portal-preview__case-meta > div {
+  min-width: 0;
+}
+
+.student-portal-preview dt {
+  color: #64748b;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 600;
+}
+
+.student-portal-preview dd {
+  margin: 0.25rem 0 0;
+  color: #1e293b;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.student-portal-preview__cases {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.student-portal-preview__section-heading > span {
+  flex: none;
+  color: #64748b;
+  font-size: var(--cc-text-caption, 0.8125rem);
+}
+
+.student-portal-preview__case-list {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+}
+
+.student-portal-preview__case {
+  padding: 1.2rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.student-portal-preview__case:last-child {
+  border-bottom: 0;
+}
+
+.student-portal-preview__case-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.student-portal-preview__case-id {
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 700;
+}
+
+.student-portal-preview__status {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 700;
+}
+
+.student-portal-preview__status.is-review { background: #fff7ed; color: #9a3412; }
+.student-portal-preview__status.is-progress { background: #eff6ff; color: #1d4ed8; }
+.student-portal-preview__status.is-resolved { background: #ecfdf5; color: #047857; }
+.student-portal-preview__status.is-rejected { background: #fff1f2; color: #be123c; }
+.student-portal-preview__status.is-withdrawn { background: #f1f5f9; color: #475569; }
+
+.student-portal-preview__case h4 {
+  margin: 0.8rem 0 0.2rem;
+  color: #172033;
+  font-size: 1.05rem;
+}
+
+.student-portal-preview__category {
+  margin: 0;
+  color: #64748b;
+  font-size: var(--cc-text-caption, 0.8125rem);
+  font-weight: 600;
+}
+
+.student-portal-preview__description {
+  margin: 0.8rem 0;
+  color: #334155;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.student-portal-preview__case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  margin: 0.9rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.student-portal-preview__empty,
+.student-portal-preview__error {
+  padding: 1.25rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.student-portal-preview__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #fecdd3;
+  border-radius: 0.85rem;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.student-portal-preview__error p {
+  margin: 0;
+}
+
+.student-portal-preview__error button {
+  flex: none;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #fda4af;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #9f1239;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .student-portal-preview__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-portal-preview__metrics {
+    gap: 0.55rem;
+  }
+
+  .student-portal-preview__metrics article {
+    padding: 0.75rem;
+  }
+
+  .student-portal-preview__metrics span {
+    line-height: 1.35;
+  }
+
+  .student-portal-preview__metrics strong {
+    font-size: 1.5rem;
+  }
+
+  .student-portal-preview__profile dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .student-portal-preview__error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

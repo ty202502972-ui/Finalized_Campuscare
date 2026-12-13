@@ -1,11 +1,23 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+}
+
 :is([class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[11px]"]) {
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 :root {
-  font-family: Inter, 'Segoe UI', sans-serif;
+  --cc-font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --cc-text-caption: 0.8125rem;
+  --cc-text-small: 0.9375rem;
+  --cc-text-body: 1rem;
+  font-family: var(--cc-font-family);
   line-height: 1.5;
   font-weight: 400;
   color: #0f172a;
@@ -22,6 +34,14 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.dashboard-container,
+.admin-dashboard,
+.superadmin-dashboard {
+  font-family: var(--cc-font-family);
+  font-size: var(--cc-text-small);
+  line-height: 1.5;
 }
 
 * {
@@ -192,6 +212,71 @@ article:hover,
   box-shadow: none;
 }
 
+.about-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.about-intro {
+  max-width: 42rem;
+  margin: 0;
+  text-align: left;
+}
+
+.about-circular-carousel {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: clamp(420px, 42vw, 620px);
+  margin-inline: auto;
+}
+
+.community-highlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+.community-intro {
+  max-width: 42rem;
+  text-align: left;
+}
+
+.community-intro p {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.7;
+}
+
+.community-compassion {
+  width: 100%;
+  padding: clamp(1.5rem, 3vw, 2.5rem) !important;
+}
+
+.community-compassion > p {
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  .community-highlight-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .community-intro {
+    max-width: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .about-content-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
 .landing-header {
   position: sticky;
   isolation: isolate;
@@ -221,7 +306,7 @@ article:hover,
   border: 0;
   background: transparent;
   color: #475569;
-  font-size: 0.75rem;
+  font-size: clamp(0.8125rem, 0.75rem + 0.2vw, 0.875rem);
   font-weight: 650;
   cursor: pointer;
   transition: color 300ms ease;
@@ -334,7 +419,7 @@ article:hover,
   display: inline-flex;
   margin-top: 0.85rem;
   color: var(--campuscare-crimson);
-  font-size: 0.8rem;
+  font-size: var(--cc-text-caption);
   font-weight: 650;
   text-decoration: underline;
   text-decoration-color: rgb(197 3 55 / 35%);
@@ -444,19 +529,38 @@ article:hover,
 }
 
 .landing-hero-visual {
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-width: 0;
   min-height: clamp(20rem, 56vh, 34rem);
   place-items: center;
 }
 
+.landing-hero-visual::before {
+  position: absolute;
+  inset: 16% 8% 4%;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: var(--hero-visual-glow);
+  content: '';
+  filter: blur(48px);
+  opacity: 0.8;
+  transition: background-color 1.2s ease, opacity 1.2s ease;
+}
+
 .landing-hero-visual img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   max-height: 34rem;
   object-fit: contain;
   object-position: center;
-  filter: saturate(0.95) brightness(1.04);
+  filter: saturate(1.08) brightness(1.04) drop-shadow(0 24px 48px rgb(0 0 0 / 24%));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  transition: filter 1.2s ease, opacity 1.2s ease;
 }
 
 .campuscare-landing .landing-header,
@@ -603,7 +707,7 @@ article:hover,
 
 .form-password-label label {
   color: #475569;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-caption);
   font-weight: 650;
 }
 
@@ -615,7 +719,7 @@ article:hover,
   border: 0;
   background: transparent;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 600;
   cursor: pointer;
 }
@@ -633,7 +737,7 @@ article:hover,
   padding: 0.7rem 0.85rem;
   border: 1px solid;
   border-radius: 0.75rem;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-caption);
   line-height: 1.45;
   animation: campuscare-feedback-enter 240ms ease-out both;
 }
@@ -1001,4 +1105,35 @@ article:hover,
 
 .login-page .login-hero-overlay {
   background: linear-gradient(0deg, rgb(11 3 2 / 48%) 0%, rgb(11 3 2 / 20%) 58%, rgb(11 3 2 / 8%) 100%);
+}
+
+.login-page .login-hero-accent {
+  color: #00a3ff;
+}
+
+.login-page[data-theme='light'] .login-hero-panel {
+  background-color: #f8fafc;
+  color: #172033;
+}
+
+.login-page[data-theme='light'] .login-hero-statue {
+  opacity: 0.94;
+  filter: saturate(1) brightness(1.02) drop-shadow(0 16px 34px rgb(23 32 51 / 12%));
+}
+
+.login-page[data-theme='light'] .login-hero-overlay {
+  background: linear-gradient(0deg, rgb(248 250 252 / 96%) 0%, rgb(248 250 252 / 84%) 36%, rgb(248 250 252 / 12%) 100%);
+}
+
+.login-page[data-theme='light'] .login-hero-panel p {
+  color: #475569 !important;
+  opacity: 1;
+}
+
+.login-page[data-theme='light'] .login-hero-accent {
+  color: #c50337;
+}
+
+.login-page[data-theme='light'] .login-hero-panel:focus-visible {
+  outline-color: #c50337;
 }

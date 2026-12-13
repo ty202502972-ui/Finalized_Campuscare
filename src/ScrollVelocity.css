@@ -1,0 +1,35 @@
+.landing-feature-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: clamp(1rem, 3vw, 2rem);
+}
+
+.landing-feature-marquee__parallax {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.landing-feature-marquee__scroller {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  white-space: nowrap;
+  text-align: left;
+  font-family: inherit;
+  letter-spacing: -0.035em;
+  filter: drop-shadow(0 1px 1px rgb(15 23 42 / 10%));
+  will-change: transform;
+}
+
+.landing-feature-marquee__text {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 480px) {
+  .landing-feature-marquee {
+    padding-block: 1.25rem;
+  }
+}

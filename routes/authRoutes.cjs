@@ -797,6 +797,65 @@ router.get('/students/pending', authenticateSession, async (req, res) => {
   }
 });
 
+router.get('/students/:studentId/portal-view', authenticateSession, async (req, res) => {
+  if (!ADMIN_ROLES.includes(req.user.role)) {
+    return res.status(403).json({ message: 'Only administrators can view a student portal preview.' });
+  }
+
+  const studentId = typeof req.params.studentId === 'string' ? req.params.studentId.trim() : '';
+  if (!STUDENT_ID_PATTERN.test(studentId)) {
+    return res.status(400).json({ message: 'Enter a valid student ID.' });
+  }
+
+  try {
+    const studentResult = await db.query(
+      `SELECT u.id, u.full_name, u.email, u.email_verified_at, u.cor_status,
+              u.cor_submitted_at, u.cor_document->>'name' AS cor_file_name,
+              u.is_active, u.is_submission_blocked, d.name AS department
+       FROM users u
+       LEFT JOIN departments d ON d.id = u.department_id
+       WHERE u.id = $1 AND u.role = 'student'
+       LIMIT 1`,
+      [studentId],
+    );
+    const student = studentResult.rows[0];
+    if (!student) {
+      return res.status(404).json({ message: 'Student account not found.' });
+    }
+
+    const complaintPredicate = 'user_id = $1 OR (user_id IS NULL AND student_id = $1)';
+    const [complaintsResult, summaryResult] = await Promise.all([
+      db.query(
+        `SELECT public_id, category, title, description, location, urgency,
+                status, department, created_at, updated_at, resolved_at,
+                attachment->>'name' AS attachment_name
+         FROM complaints
+         WHERE ${complaintPredicate}
+         ORDER BY created_at DESC
+         LIMIT 50`,
+        [student.id],
+      ),
+      db.query(
+        `SELECT COUNT(*)::int AS total,
+                COUNT(*) FILTER (WHERE lower(status) NOT IN ('resolved', 'closed', 'rejected', 'withdrawn'))::int AS open,
+                COUNT(*) FILTER (WHERE lower(status) IN ('resolved', 'closed'))::int AS resolved
+         FROM complaints
+         WHERE ${complaintPredicate}`,
+        [student.id],
+      ),
+    ]);
+
+    return res.json({
+      student,
+      complaints: complaintsResult.rows,
+      summary: summaryResult.rows[0],
+    });
+  } catch (error) {
+    console.error('Student portal preview error:', error);
+    return res.status(500).json({ message: 'Unable to load the student portal preview.' });
+  }
+});
+
 router.patch('/students/:studentId/cor', authenticateSession, async (req, res) => {
   if (!ADMIN_ROLES.includes(req.user.role)) {
     return res.status(403).json({ message: 'Only administrators can review COR submissions.' });

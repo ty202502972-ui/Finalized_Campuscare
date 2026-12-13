@@ -5,7 +5,7 @@
   --admin-line: #e5e5e5;
   min-width: 0;
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--cc-text-small);
   color: var(--admin-ink);
 }
 
@@ -29,7 +29,7 @@
 
 .admin-dashboard .admin-grievance-table thead th {
   color: #525252;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -82,7 +82,7 @@
   border-radius: 0.75rem;
   background: transparent;
   color: #525252;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -115,7 +115,7 @@
   border-radius: 999px;
   background: #171717;
   color: #fff !important;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   line-height: 1;
 }
@@ -203,7 +203,7 @@
   border-radius: 999px;
   background: #dc2626;
   color: #fff;
-  font-size: 0.65rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 1px 3px rgb(15 23 42 / 18%);

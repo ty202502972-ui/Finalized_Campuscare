@@ -17,7 +17,7 @@
 
 .my-grievances-eyebrow {
   color: #c50337;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -30,7 +30,7 @@
 
 .my-grievances-heading p {
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
 }
 
 .my-grievances-count {
@@ -49,7 +49,7 @@
 }
 
 .my-grievances-count span {
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -77,7 +77,7 @@
   background: #ffffff;
   color: #334155;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
 }
 
 .grievance-search input:focus,
@@ -92,7 +92,7 @@
   flex-direction: column;
   gap: 0.3rem;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -119,7 +119,7 @@
 
 .my-grievance-id {
   color: #0f172a;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
 }
 
@@ -128,7 +128,7 @@
   border-radius: 99px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -141,7 +141,7 @@
 .my-grievance-description,
 .my-grievance-location {
   color: #64748b;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
@@ -158,7 +158,7 @@
   margin-top: 1rem;
   padding-top: 0.85rem;
   border-top: 1px solid #f1f5f9;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .my-grievance-card-bottom > div {
@@ -209,7 +209,7 @@
   background: #ffffff;
   color: #c50337;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
@@ -240,7 +240,7 @@
   background: #ffffff;
   color: #475569;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   cursor: pointer;
 }
@@ -273,7 +273,7 @@
 .my-grievance-action-error {
   margin-top: 0.6rem;
   color: #991b1b;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
 }
 
 .ticket-tracking {
@@ -289,7 +289,7 @@
   background: transparent;
   color: #c50337;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   cursor: pointer;
 }
@@ -317,7 +317,7 @@
 
 .ticket-tracking-heading p {
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
 }
 
 .ticket-tracking-update-success {
@@ -326,7 +326,7 @@
   border-radius: 10px;
   background: #ecfdf5;
   color: #047857;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
 }
 
@@ -336,7 +336,7 @@
   border-radius: 99px;
   background: #fffbeb;
   color: #b45309;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
 }
 
@@ -373,7 +373,7 @@
 
 .ticket-tracking-activity > p {
   color: #64748b;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
 }
 
 .ticket-tracking-activity-error {
@@ -403,19 +403,19 @@
 
 .ticket-tracking-activity strong {
   color: #334155;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   text-transform: capitalize;
 }
 
 .ticket-tracking-activity time {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .ticket-tracking-activity li > p {
   margin: 0.45rem 0 0;
   color: #475569;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -423,7 +423,7 @@
 
 .ticket-tracking-label {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -443,7 +443,7 @@
 
 .ticket-tracking-summary > p {
   color: #64748b;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
@@ -459,7 +459,7 @@
   display: grid;
   grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1fr);
   gap: 0.75rem;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
 }
 
 .ticket-tracking-summary dt {
@@ -485,7 +485,7 @@
 
 .ticket-tracking-attachment h3 {
   color: #334155;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
 }
 
 .ticket-tracking-attachment img {
@@ -498,7 +498,7 @@
 
 .ticket-tracking-attachment span {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   overflow-wrap: anywhere;
 }
 
@@ -559,14 +559,14 @@
 .ticket-tracking-timeline h3 {
   margin-bottom: 0.25rem;
   color: #334155;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
 }
 
 .ticket-tracking-timeline p,
 .ticket-tracking-timeline time,
 .ticket-tracking-updated {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   line-height: 1.45;
 }
 
@@ -601,7 +601,7 @@
 .my-grievances-empty p {
   margin: 0.5rem 0 1rem;
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
 }
 
 .my-grievances-empty button {
@@ -611,7 +611,7 @@
   background: #c50337;
   color: #ffffff;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   cursor: pointer;
 }
@@ -662,7 +662,7 @@
 
 .complaint-brand {
   color: #2d3748;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.08em;
@@ -694,7 +694,7 @@
   border-radius: 10px;
   background: linear-gradient(180deg, #2e7af5 0%, #1d63e6 100%);
   color: #ffffff;
-  font-size: 0.76rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
 }
@@ -732,7 +732,7 @@
   border-radius: 50%;
   background: linear-gradient(135deg, #f9d7b2, #dfa96b);
   color: #4a2d10;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   overflow: hidden;
 }
@@ -748,7 +748,7 @@
   gap: 0.5rem;
   padding: 0.6rem 0.65rem 0.9rem;
   color: #64748b;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
 }
 
 .breadcrumb-back {
@@ -765,7 +765,7 @@
 
 .breadcrumb-divider {
   color: #94a3b8;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
 }
 
 .breadcrumb-current {
@@ -788,7 +788,7 @@
   min-width: 4.7rem;
   text-align: center;
   color: #475569;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 600;
 }
 
@@ -823,7 +823,7 @@
   gap: 0.65rem;
   flex-wrap: wrap;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .complaint-age {
@@ -843,7 +843,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   color: #475569;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -884,7 +884,7 @@
   border-radius: 999px;
   background: #eef6ff;
   color: #1d4ed8;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -932,7 +932,7 @@
 
 .status-last-updated {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .status-track {
@@ -974,7 +974,7 @@
   align-items: center;
   gap: 0.45rem;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 600;
 }
 
@@ -1031,12 +1031,12 @@
 
 .field-label {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .field-value {
   color: #1f2937;
-  font-size: 0.76rem;
+  font-size: var(--cc-text-caption);
   font-weight: 600;
   text-align: left;
 }
@@ -1049,7 +1049,7 @@
   padding: 0.72rem 1.1rem;
   background: #f8fafc;
   color: #334155;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -1067,7 +1067,7 @@
 
 .story-author {
   color: #1e293b;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
 }
 
@@ -1079,7 +1079,7 @@
   border-radius: 999px;
   background: rgba(255, 196, 109, 0.18);
   color: #b45309;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -1092,7 +1092,7 @@
 
 .complaint-story-body {
   color: #475569;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   line-height: 1.7;
 }
 
@@ -1120,7 +1120,7 @@
   gap: 1rem;
   margin-bottom: 0.7rem;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .attachment-list {
@@ -1140,7 +1140,7 @@
   border-radius: 10px;
   background: rgba(248, 250, 252, 0.8);
   color: #334155;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -1187,7 +1187,7 @@
   border-radius: 9px;
   background: transparent;
   color: #334155;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   text-align: left;
 }
 
@@ -1207,7 +1207,7 @@
   height: 1.5rem;
   border-radius: 6px;
   background: rgba(148, 163, 184, 0.12);
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -1252,7 +1252,7 @@
   display: block;
   margin-bottom: 0.4rem;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1266,7 +1266,7 @@
   border-radius: 9px;
   background: #f5f3ff;
   color: #5b21b6;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   line-height: 1.5;
 }
 
@@ -1315,7 +1315,7 @@
 
 .tracking-activity-list strong {
   color: #334155;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   text-transform: capitalize;
 }
 
@@ -1323,13 +1323,13 @@
 .tracking-activity-list time,
 .tracking-empty {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .tracking-activity-list p {
   margin: 0.45rem 0;
   color: #475569;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1338,7 +1338,7 @@
 .tracking-error {
   margin-top: 0.6rem;
   color: #991b1b;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
 }
 
 .tracking-additional-info {
@@ -1351,7 +1351,7 @@
 
 .tracking-additional-info label {
   color: #334155;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
 }
 
@@ -1363,7 +1363,7 @@
   border-radius: 9px;
   color: #1e293b;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
   resize: vertical;
 }
 
@@ -1384,7 +1384,7 @@
   background: #c50337;
   color: #ffffff;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   cursor: pointer;
 }

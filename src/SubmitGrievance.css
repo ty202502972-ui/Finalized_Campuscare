@@ -24,13 +24,13 @@
 
 .submit-grievance-brand {
   color: #0f172a;
-  font-size: 0.95rem;
+  font-size: var(--cc-text-small);
   font-weight: 800;
 }
 
 .submit-grievance-subtitle {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .submit-back-button,
@@ -41,7 +41,7 @@
   color: #475569;
   padding: 0.65rem 0.9rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -67,7 +67,7 @@
 
 .submit-eyebrow {
   color: #c50337;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -81,14 +81,14 @@
 
 .submit-grievance-heading p {
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
 .submit-grievance-heading .submit-account {
   margin-top: 0.5rem;
   color: #c50337;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
 }
 
@@ -99,7 +99,7 @@
   border-radius: 10px;
   background: #f0fdf4;
   color: #166534;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
 }
 
 .submit-error {
@@ -109,7 +109,7 @@
   border-radius: 10px;
   background: #fef2f2;
   color: #991b1b;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
 }
 
 .submit-grievance-form {
@@ -130,7 +130,7 @@
   flex-direction: column;
   gap: 0.4rem;
   color: #475569;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -181,13 +181,13 @@
 }
 
 .submit-urgency-option > span {
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
 }
 
 .submit-urgency-option > small {
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -201,7 +201,7 @@
   background: #ffffff;
   color: #0f172a;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
   font-weight: 400;
 }
 
@@ -234,7 +234,7 @@
   background: #ffffff;
   color: #0f172a;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
   font-weight: 400;
   text-align: left;
   cursor: pointer;
@@ -301,7 +301,7 @@
   align-items: center;
   padding: 0.65rem 0.85rem;
   color: #0f172a;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
   font-weight: 400;
   cursor: pointer;
 }
@@ -317,7 +317,7 @@
 
 .submit-field-error {
   color: #991b1b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 500;
 }
 
@@ -333,7 +333,7 @@
   border-radius: 10px;
   background: #f8fafc;
   color: #475569;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 400;
   cursor: pointer;
   transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
@@ -407,7 +407,7 @@
 .submit-image-preview span {
   max-width: 100%;
   color: #334155;
-  font-size: 0.78rem;
+  font-size: var(--cc-text-caption);
   overflow-wrap: anywhere;
 }
 
@@ -417,7 +417,7 @@
   background: transparent;
   color: #991b1b;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   cursor: pointer;
 }
@@ -425,7 +425,7 @@
 .submit-field small {
   align-self: flex-end;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 400;
 }
 
@@ -436,7 +436,7 @@
 .submit-urgency-field > small {
   align-self: center;
   max-width: 760px;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   text-align: center;
 }
 
@@ -445,7 +445,7 @@
   align-items: flex-start;
   gap: 0.6rem;
   color: #475569;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   line-height: 1.45;
 }
 
@@ -471,7 +471,7 @@
   color: #ffffff;
   padding: 0.7rem 1rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   cursor: pointer;
 }
@@ -501,7 +501,7 @@
   }
 
   .submit-back-button {
-    font-size: 0.75rem;
+    font-size: var(--cc-text-caption);
     padding: 0.55rem 0.65rem;
   }
 

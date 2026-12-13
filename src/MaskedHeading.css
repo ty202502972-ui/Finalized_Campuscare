@@ -84,3 +84,14 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+/* Keep the landing hero heading crisp and readable in both theme modes. */
+.campuscare-landing .masked-heading__clip {
+  background: currentColor;
+}
+
+.campuscare-landing .masked-heading__media,
+.campuscare-landing .masked-heading__tint,
+.campuscare-landing .masked-heading__spot {
+  display: none;
+}

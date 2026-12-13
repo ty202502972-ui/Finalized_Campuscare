@@ -27,7 +27,7 @@
 .dashboard-container .student-verification-embedded .student-verification-description {
   margin: 0.3rem 0 0;
   color: #64748b;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
@@ -38,7 +38,7 @@
   border-radius: 0.75rem;
   background: #f8fafc;
   color: #475569;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
@@ -73,7 +73,7 @@
   border-radius: 0.625rem;
   background: #c50337;
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
@@ -101,7 +101,7 @@
   background: #fff;
   color: #0f172a;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
 }
 
 .dashboard-container .student-verification-embedded .student-verification-verify,
@@ -115,7 +115,7 @@
   border-radius: 0.625rem;
   background: #fff;
   color: #334155;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
@@ -128,7 +128,7 @@
 
 .dashboard-container .student-verification-embedded .student-verification-message {
   margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   line-height: 1.45;
 }
 
@@ -136,7 +136,7 @@
   display: inline-flex;
   margin-top: 0.75rem;
   color: #c50337;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -195,7 +195,7 @@
 .student-submit-blocked p {
   margin: 0.35rem 0 0;
   color: #64748b;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   line-height: 1.5;
 }
 
@@ -209,7 +209,7 @@
   background: transparent;
   color: #111827;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;

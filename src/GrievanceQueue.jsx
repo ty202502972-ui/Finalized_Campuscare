@@ -24,6 +24,8 @@ import {
   X,
 } from 'lucide-react';
 import LogoutConfirmation from './LogoutConfirmation.jsx';
+import PortalSkeleton from './PortalSkeleton.jsx';
+import StudentPortalPreview from './StudentPortalPreview.jsx';
 import CorPreviewModal from './CorPreviewModal.jsx';
 import { apiRequest } from './apiClient.js';
 import campusCareLogo from './assets/campuscare-logo-transparent.png';
@@ -170,6 +172,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
   const [activeTab, setActiveTab] = useState('All Cases');
   const [openMenuId, setOpenMenuId] = useState(null);
   const [selectedCase, setSelectedCase] = useState(null);
+  const [viewingStudentId, setViewingStudentId] = useState('');
   const [submissionBlockOverrides, setSubmissionBlockOverrides] = useState({});
   const [submissionBlockPendingId, setSubmissionBlockPendingId] = useState('');
   const [selectedCor, setSelectedCor] = useState(null);
@@ -1330,7 +1333,13 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredCases.length === 0 ? (
+                        {casesLoading ? (
+                          <tr>
+                            <td colSpan="10" className="p-2">
+                              <PortalSkeleton variant="table" label="Loading the grievance queue" />
+                            </td>
+                          </tr>
+                        ) : filteredCases.length === 0 ? (
                           <tr>
                             <td colSpan="10" className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-12 text-center text-slate-400">
                               {casesLoading
@@ -1611,14 +1620,19 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
 
             {/* 5. STUDENT FILERS */}
             {activeNav === 'Student Filers' && (
-              <div className="space-y-6">
+              viewingStudentId ? (
+                <StudentPortalPreview
+                  studentId={viewingStudentId}
+                  onBack={() => setViewingStudentId('')}
+                />
+              ) : <div className="space-y-6">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">Student Filer Directory</h2>
                   <p className="text-xs text-slate-500 mt-0.5">Registered student filers and history of submitted grievances.</p>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-separate border-spacing-y-1.5 min-w-[680px]">
+                  <table className="w-full text-left text-xs border-separate border-spacing-y-1.5 min-w-[820px]">
                     <thead>
                       <tr className="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                         <th className="py-2.5 px-3">Student Name</th>
@@ -1646,6 +1660,14 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             </span>
                           </td>
                           <td className="py-3 px-3 text-right">
+                            <button
+                              type="button"
+                              disabled={!student.id}
+                              onClick={() => setViewingStudentId(student.id)}
+                              className="px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              View student page
+                            </button>
                             <button
                               type="button"
                               onClick={() => {

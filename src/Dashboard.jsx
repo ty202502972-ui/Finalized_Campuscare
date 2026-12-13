@@ -9,6 +9,8 @@ import {
   LogOut,
   Menu,
   MapPin,
+  MessageSquare,
+  Send,
   ShieldCheck,
 } from 'lucide-react';
 import campusCareLogo from './assets/campuscare-logo-transparent.png';
@@ -17,6 +19,7 @@ import MyGrievances from './MyGrievances.jsx';
 import SubmitGrievance from './SubmitGrievance.jsx';
 import StudentVerification from './StudentVerification.jsx';
 import LogoutConfirmation from './LogoutConfirmation.jsx';
+import PortalSkeleton from './PortalSkeleton.jsx';
 import { apiRequest } from './apiClient.js';
 import { compareOpenComplaintsFirst } from './complaintOrdering.js';
 import useScrollReveal from './useScrollReveal.js';
@@ -25,6 +28,7 @@ const Dashboard = ({
   user: suppliedUser,
   grievances: savedGrievances = [],
   grievanceError = '',
+  grievancesLoading = false,
   onSubmitGrievance,
   onVerificationStatusChange,
   onUpdateGrievance,
@@ -41,6 +45,12 @@ const Dashboard = ({
   const [readNotificationIds, setReadNotificationIds] = useState(() => new Set());
   const [studentMessages, setStudentMessages] = useState([]);
   const [noticeError, setNoticeError] = useState('');
+  const [informationRequestDetails, setInformationRequestDetails] = useState({});
+  const [informationRequestRefresh, setInformationRequestRefresh] = useState(0);
+  const [informationReplyDrafts, setInformationReplyDrafts] = useState({});
+  const [informationReplyErrors, setInformationReplyErrors] = useState({});
+  const [submittingInformationReplies, setSubmittingInformationReplies] = useState(() => new Set());
+  const [informationReplyStatus, setInformationReplyStatus] = useState('');
   const notificationPanelRef = useRef(null);
   const rawName = user?.fullName
     || (user?.universityEmail ? user.universityEmail.split('@')[0].replace(/[._-]/g, ' ') : '');
@@ -82,7 +92,11 @@ const Dashboard = ({
   ).length;
   const underReviewCount = grievances.filter((grievance) => grievance.status === 'Under Review').length;
   const inProgressCount = grievances.filter((grievance) => grievance.status === 'In Progress').length;
-  const needsInformationCount = grievances.filter((grievance) => grievance.status === 'Need More Information').length;
+  const needsInformationGrievances = useMemo(
+    () => grievances.filter((grievance) => grievance.status === 'Need More Information'),
+    [grievances],
+  );
+  const needsInformationCount = needsInformationGrievances.length;
   const rejectedCount = grievances.filter((grievance) => grievance.status === 'Rejected').length;
   const canFileGrievance = user?.emailVerified && user?.corStatus === 'approved';
   const missingVerificationSteps = [];
@@ -175,6 +189,84 @@ const Dashboard = ({
   const openSubmitCase = () => {
     setActiveTab('Submit Case');
   };
+
+  const submitInformationReply = async (grievance) => {
+    const message = (informationReplyDrafts[grievance.id] || '').trim();
+    if (!message || submittingInformationReplies.has(grievance.id)) return;
+
+    setInformationReplyErrors((previous) => ({ ...previous, [grievance.id]: '' }));
+    setInformationReplyStatus('');
+    setSubmittingInformationReplies((previous) => new Set(previous).add(grievance.id));
+    try {
+      const result = await apiRequest(
+        `/api/complaints/${encodeURIComponent(grievance.id)}/responses`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ message }),
+        },
+      );
+      onComplaintStatusUpdate?.(result.complaint);
+      setInformationReplyDrafts((previous) => ({ ...previous, [grievance.id]: '' }));
+      setInformationReplyStatus(`Your reply for ${grievance.id} was sent. The case is back under review.`);
+    } catch (error) {
+      setInformationReplyErrors((previous) => ({
+        ...previous,
+        [grievance.id]: error instanceof Error ? error.message : 'Unable to send your reply.',
+      }));
+    } finally {
+      setSubmittingInformationReplies((previous) => {
+        const next = new Set(previous);
+        next.delete(grievance.id);
+        return next;
+      });
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    if (activeTab !== 'Dashboard' || !needsInformationGrievances.length) {
+      setInformationRequestDetails({});
+      return () => {
+        active = false;
+      };
+    }
+
+    setInformationRequestDetails(Object.fromEntries(
+      needsInformationGrievances.map((grievance) => [
+        grievance.id,
+        { loading: true, request: null, error: '' },
+      ]),
+    ));
+
+    Promise.all(needsInformationGrievances.map(async (grievance) => {
+      try {
+        const result = await apiRequest(
+          `/api/complaints/${encodeURIComponent(grievance.id)}/activity`,
+        );
+        const request = [...result.activity].reverse().find((activity) => (
+          activity.type === 'status'
+          && activity.actorRole !== 'student'
+          && activity.actorRole !== 'system'
+        ));
+        return { id: grievance.id, request: request || null, error: '' };
+      } catch (error) {
+        return {
+          id: grievance.id,
+          request: null,
+          error: error instanceof Error ? error.message : 'Unable to load the administrator’s request.',
+        };
+      }
+    })).then((details) => {
+      if (!active) return;
+      setInformationRequestDetails(Object.fromEntries(
+        details.map(({ id, request, error }) => [id, { loading: false, request, error }]),
+      ));
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, needsInformationGrievances, informationRequestRefresh]);
 
   useEffect(() => {
     let active = true;
@@ -520,6 +612,103 @@ const Dashboard = ({
           )
         ) : (
           <>
+        {(needsInformationGrievances.length > 0 || informationReplyStatus) && (
+          <section className="dashboard-action-needed" aria-label="Case action updates">
+            {informationReplyStatus && (
+              <p className="dashboard-action-needed-success" role="status" aria-live="polite">
+                {informationReplyStatus}
+              </p>
+            )}
+            {needsInformationGrievances.length > 0 && (
+              <>
+                <div className="dashboard-action-needed-heading">
+                  <span><MessageSquare size={15} aria-hidden="true" /> Action needed</span>
+                  <h2>An administrator needs more information</h2>
+                  <p>Reply to the request below to continue your case review.</p>
+                </div>
+                <div className="dashboard-action-needed-list">
+                  {needsInformationGrievances.map((grievance, index) => {
+                    const details = informationRequestDetails[grievance.id];
+                    const isSubmitting = submittingInformationReplies.has(grievance.id);
+                    const replyError = informationReplyErrors[grievance.id];
+                    const replyId = `dashboard-information-reply-${index}`;
+
+                    return (
+                      <article className="dashboard-action-needed-card" key={grievance.id}>
+                        <div className="dashboard-action-needed-case">
+                          <div>
+                            <span className="dashboard-action-needed-case-id">{grievance.id}</span>
+                            <h3>{grievance.title}</h3>
+                          </div>
+                          <span className="dashboard-action-needed-badge">Reply needed</span>
+                        </div>
+
+                        <div className="dashboard-action-needed-request">
+                          {details?.loading ? (
+                            <p role="status">Loading the administrator’s request…</p>
+                          ) : details?.error ? (
+                            <div>
+                              <p role="alert">Unable to load the administrator’s request: {details.error}</p>
+                              <button
+                                type="button"
+                                onClick={() => setInformationRequestRefresh((refresh) => refresh + 1)}
+                              >
+                                Retry loading request
+                              </button>
+                            </div>
+                          ) : details?.request ? (
+                            <>
+                              <span>{details.request.actor} requested:</span>
+                              <p>{details.request.message}</p>
+                            </>
+                          ) : (
+                            <p>The administrator’s request note is not available in the case activity.</p>
+                          )}
+                        </div>
+
+                        <form
+                          className="dashboard-action-needed-form"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            submitInformationReply(grievance);
+                          }}
+                        >
+                          <label htmlFor={replyId}>Reply to administrator</label>
+                          <textarea
+                            id={replyId}
+                            value={informationReplyDrafts[grievance.id] || ''}
+                            onChange={(event) => {
+                              setInformationReplyDrafts((previous) => ({
+                                ...previous,
+                                [grievance.id]: event.target.value,
+                              }));
+                              setInformationReplyErrors((previous) => ({
+                                ...previous,
+                                [grievance.id]: '',
+                              }));
+                            }}
+                            maxLength={3000}
+                            rows={3}
+                            required
+                            placeholder="Enter the requested information…"
+                          />
+                          {replyError && <p className="dashboard-action-needed-error" role="alert">{replyError}</p>}
+                          <button
+                            type="submit"
+                            disabled={isSubmitting || !informationReplyDrafts[grievance.id]?.trim()}
+                          >
+                            <Send size={15} aria-hidden="true" />
+                            {isSubmitting ? 'Sending…' : 'Send reply'}
+                          </button>
+                        </form>
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </section>
+        )}
         <div className="dashboard-columns">
           <div className="dashboard-primary">
             <section className="metrics-row" aria-label="Grievance summary" data-scroll-reveal>
@@ -589,7 +778,9 @@ const Dashboard = ({
             </button>
           </div>
 
-          {grievances.length ? (
+          {grievancesLoading ? (
+            <PortalSkeleton variant="student-cases" label="Loading your grievance history" />
+          ) : grievances.length ? (
             <div className="cards-stack">
               {prioritizedGrievances.map((item) => (
               <div key={item.id} className="case-card" data-scroll-reveal data-interactive-card>

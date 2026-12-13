@@ -12,6 +12,7 @@ import {
 import { apiRequest } from './apiClient.js';
 import campusCareLogo from './assets/campuscare-logo-transparent.png';
 import LogoutConfirmation from './LogoutConfirmation.jsx';
+import PortalSkeleton from './PortalSkeleton.jsx';
 
 const emptyForm = { id: '', fullName: '', email: '' };
 const navItems = [
@@ -441,7 +442,7 @@ export default function SuperadminConsole({ user, onLogout }) {
               <p className="mt-1 text-sm text-slate-600">Aggregate counts only; individual complaint records remain with admins.</p>
             </div>
             {isLoading ? (
-              <p role="status" className="text-sm text-slate-600">Loading overview…</p>
+              <PortalSkeleton variant="cards" label="Loading institution overview" />
             ) : loadError ? (
               <p role="alert" className="text-sm font-medium text-rose-800">{loadError}</p>
             ) : (
@@ -470,7 +471,7 @@ export default function SuperadminConsole({ user, onLogout }) {
               <h2 id="superadmin-settings-title" className="text-lg font-semibold text-slate-900">Portal settings</h2>
               <p className="mt-1 text-sm text-slate-600">Control grievance intake and response time targets.</p>
             </div>
-            {isLoading && <p role="status" className="text-sm text-slate-600">Loading portal settings…</p>}
+            {isLoading && <PortalSkeleton variant="cards" label="Loading portal settings" />}
             {loadError && (
               <div className="flex flex-wrap items-center gap-3">
                 <p role="alert" className="text-sm font-medium text-rose-800">{loadError}</p>
@@ -479,7 +480,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                 </button>
               </div>
             )}
-            <form onSubmit={handleSaveSettings} className="grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <form onSubmit={handleSaveSettings} className={`grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2 xl:grid-cols-4 ${isLoading ? 'hidden' : ''}`}>
               <label className="flex items-center gap-3 text-sm font-medium text-slate-800">
                 <input
                   type="checkbox"
@@ -620,7 +621,7 @@ export default function SuperadminConsole({ user, onLogout }) {
           )}
 
           {['Admin Accounts', 'Student Access', 'Audit Log'].includes(activeNav) && (isLoading ? (
-            <p role="status" className="py-6 text-sm text-slate-600">Loading superadmin data…</p>
+            <PortalSkeleton variant="table" label="Loading superadmin records" />
           ) : loadError ? (
             <div className="space-y-3">
               <p role="alert" className="text-sm font-medium text-rose-800">{loadError}</p>

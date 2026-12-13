@@ -58,7 +58,7 @@
   border-radius: 9px;
   background: #fef2f2;
   color: #991b1b;
-  font-size: 0.82rem;
+  font-size: var(--cc-text-small);
   line-height: 1.45;
   text-align: left;
 }
@@ -129,7 +129,7 @@
   border-radius: 999px;
   background: #ecfdf5;
   color: #047857;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -170,7 +170,7 @@
   max-width: 480px;
   margin: 0.6rem 0 1.4rem;
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: var(--cc-text-small);
   line-height: 1.55;
 }
 
@@ -206,7 +206,7 @@
 .confirmation-ticket-label {
   margin-bottom: 0.15rem;
   color: #64748b;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -229,7 +229,7 @@
   background: #fff;
   color: #475569;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 700;
 }
 
@@ -252,7 +252,7 @@
 
 .confirmation-detail-label {
   color: #94a3b8;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
   font-weight: 600;
 }
 
@@ -261,7 +261,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #1e293b;
-  font-size: 0.8rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -280,7 +280,7 @@
   display: block;
   margin-top: 0.75rem;
   color: #b91c1c;
-  font-size: 0.75rem;
+  font-size: var(--cc-text-caption);
 }
 
 .confirmation-actions {
@@ -298,7 +298,7 @@
   justify-content: center;
   border-radius: 10px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: var(--cc-text-small);
   font-weight: 700;
   transition: background 150ms ease, border-color 150ms ease;
 }

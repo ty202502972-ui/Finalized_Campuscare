@@ -7,7 +7,9 @@
   --campuscare-surface: #1a0d0b;
   --campuscare-canvas: #0b0302;
   --campuscare-border: #48231f;
+  --hero-visual-glow: rgb(224 22 18 / 16%);
   background-color: var(--campuscare-canvas);
+  transition: background-color 1.2s ease, color 1.2s ease;
 }
 
 .campuscare-landing ::selection {
@@ -143,6 +145,7 @@
   --campuscare-surface: #fff;
   --campuscare-canvas: #f8fafc;
   --campuscare-border: #e2e8f0;
+  --hero-visual-glow: rgb(197 3 55 / 8%);
   background-color: var(--campuscare-canvas) !important;
   color: var(--campuscare-ink);
 }
@@ -156,7 +159,7 @@
 }
 
 .campuscare-landing[data-theme="light"] .landing-hero-visual img {
-  filter: saturate(0.95) brightness(1);
+  filter: saturate(0.95) brightness(1) drop-shadow(0 20px 42px rgb(23 32 51 / 14%));
 }
 
 .campuscare-landing[data-theme="light"] .landing-header,
@@ -285,7 +288,7 @@
 }
 
 .campuscare-landing[data-theme="light"] .campus-photo-gallery {
-  background-color: #e2e8f0;
+  background-color: #f8fafc;
 }
 
 .campuscare-landing[data-theme="light"] .campus-video-frame {

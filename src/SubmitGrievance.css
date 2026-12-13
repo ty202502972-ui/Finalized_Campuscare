@@ -30,7 +30,7 @@
 
 .submit-grievance-subtitle {
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .submit-back-button,
@@ -66,8 +66,8 @@
 }
 
 .submit-eyebrow {
-  color: #800020;
-  font-size: 0.7rem;
+  color: #c50337;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -87,7 +87,7 @@
 
 .submit-grievance-heading .submit-account {
   margin-top: 0.5rem;
-  color: #800020;
+  color: #c50337;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -170,13 +170,13 @@
 }
 
 .submit-urgency-option[aria-pressed="true"] {
-  border-color: #800020;
+  border-color: #c50337;
   background: #fff1f2;
-  box-shadow: 0 0 0 1px #800020;
+  box-shadow: 0 0 0 1px #c50337;
 }
 
 .submit-urgency-option:focus-visible {
-  outline: 2px solid rgba(128, 0, 32, 0.3);
+  outline: 2px solid rgba(197, 3, 55, 0.3);
   outline-offset: 2px;
 }
 
@@ -187,7 +187,7 @@
 
 .submit-urgency-option > small {
   color: #64748b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.35;
 }
@@ -212,8 +212,8 @@
 
 .submit-field input:focus,
 .submit-field textarea:focus {
-  outline: 2px solid rgba(128, 0, 32, 0.18);
-  border-color: #800020;
+  outline: 2px solid rgba(197, 3, 55, 0.18);
+  border-color: #c50337;
 }
 
 .submit-category-control {
@@ -345,8 +345,8 @@
 }
 
 .submit-file-picker:focus-within {
-  border-color: #800020;
-  outline: 2px solid rgba(128, 0, 32, 0.18);
+  border-color: #c50337;
+  outline: 2px solid rgba(197, 3, 55, 0.18);
   outline-offset: 2px;
 }
 
@@ -425,7 +425,7 @@
 .submit-field small {
   align-self: flex-end;
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 400;
 }
 
@@ -454,7 +454,7 @@
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  accent-color: #800020;
+  accent-color: #c50337;
 }
 
 .submit-form-actions {
@@ -467,7 +467,7 @@
 .submit-send-button {
   border: 0;
   border-radius: 9px;
-  background: #800020;
+  background: #c50337;
   color: #ffffff;
   padding: 0.7rem 1rem;
   font: inherit;
@@ -477,7 +477,7 @@
 }
 
 .submit-send-button:hover:not(:disabled) {
-  background: #66001a;
+  background: #02060e;
 }
 
 .submit-send-button:disabled {

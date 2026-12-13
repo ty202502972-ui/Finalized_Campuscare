@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import './Register.css';
 import { apiRequest } from './apiClient.js';
+import ladyJusticeCutout from './assets/lady-justice-cutout.png';
 
 export default function Register({ onBackToLogin }) {
   const [id, setId] = useState('');
   const [firstName, setFirstName] = useState('');
+  const [middleName, setMiddleName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,9 +41,16 @@ export default function Register({ onBackToLogin }) {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setLoading(true);
 
-    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    const fullName = [firstName, middleName, lastName]
+      .map((name) => name.trim())
+      .filter(Boolean)
+      .join(' ');
 
     try {
       await apiRequest('/api/auth/register', {
@@ -50,10 +61,12 @@ export default function Register({ onBackToLogin }) {
         body: JSON.stringify({
           id,
           first_name: firstName.trim(),
+          middle_name: middleName.trim(),
           last_name: lastName.trim(),
           full_name: fullName,
           email,
           password,
+          confirm_password: confirmPassword,
           department_id: departmentId ? Number(departmentId) : null,
         }),
       });
@@ -79,6 +92,7 @@ export default function Register({ onBackToLogin }) {
       <div className="register-wrapper">
         <div className="register-card" data-scroll-reveal>
           <div className="register-hero">
+            <img className="register-hero-statue" src={ladyJusticeCutout} alt="" aria-hidden="true" />
             <div className="hero-bg-overlay" />
             <div className="hero-text-content">
               <h1 className="hero-heading">
@@ -86,7 +100,7 @@ export default function Register({ onBackToLogin }) {
                 <br />
                 CampusCare,
                 <br />
-                <span className="hero-blue-accent">Crimsons.</span>
+                <span className="hero-crimson-accent">Crimsons.</span>
               </h1>
               <p className="hero-subtext">
                 Create your student account to submit and track your campus grievances securely.
@@ -133,6 +147,20 @@ export default function Register({ onBackToLogin }) {
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="e.g. Juan"
                   required
+                  style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="register-middle-name">Middle Name (optional)</label>
+                <input
+                  id="register-middle-name"
+                  name="additional-name"
+                  type="text"
+                  autoComplete="additional-name"
+                  value={middleName}
+                  onChange={(e) => setMiddleName(e.target.value)}
+                  placeholder="e.g. Santos"
                   style={{ width: '100%', padding: '8px', marginTop: '4px' }}
                 />
               </div>
@@ -211,6 +239,37 @@ export default function Register({ onBackToLogin }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="********"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    style={{ width: '100%', padding: '8px', marginTop: '4px' }}
+                  />
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <div className="form-password-label">
+                  <label htmlFor="register-confirm-password">Confirm Password</label>
+                  <button
+                    type="button"
+                    className="form-password-toggle"
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    aria-controls="register-confirm-password"
+                    aria-pressed={showConfirmPassword}
+                    onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
+                  >
+                    {showConfirmPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                    {showConfirmPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <div className="form-password-control">
+                  <input
+                    id="register-confirm-password"
+                    name="confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your password"
                     autoComplete="new-password"
                     required
                     minLength={8}

@@ -57,7 +57,7 @@ export default function CorPreviewModal({ document, onClose, allowDownload = tru
           </div>
         )}
         {allowDownload && previewUrl && (
-          <a href={previewUrl} download={document.name} className="border-t border-slate-200 px-4 py-3 text-center text-xs font-bold text-[#800020] underline">
+          <a href={previewUrl} download={document.name} className="border-t border-slate-200 px-4 py-3 text-center text-xs font-bold text-[#c50337] underline">
             Download COR
           </a>
         )}

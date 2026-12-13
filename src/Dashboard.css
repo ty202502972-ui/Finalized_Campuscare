@@ -6,7 +6,6 @@
 }
 
 .dashboard-container {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background-color: #f8fafc;
   color: #1e293b;
   min-height: 100vh;
@@ -421,7 +420,7 @@
 }
 
 .brand-sub {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: #64748b;
 }
 
@@ -469,7 +468,7 @@
   border: 1px solid #fecdd3;
   border-radius: 0.65rem;
   background: #fff1f2;
-  color: #800020;
+  color: var(--campuscare-crimson);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
@@ -504,7 +503,7 @@
 
 .student-notifications-button:hover {
   background: #f8fafc;
-  color: #800020;
+  color: var(--campuscare-crimson);
 }
 
 .student-notifications-count {
@@ -518,9 +517,9 @@
   justify-content: center;
   padding: 0 0.2rem;
   border-radius: 999px;
-  background: #800020;
+  background: var(--campuscare-crimson);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -555,14 +554,14 @@
 .student-notifications-heading p {
   margin-top: 0.15rem;
   color: #64748b;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
 }
 
 .student-notifications-mark-read {
   border: 0;
   background: transparent;
-  color: #800020;
-  font-size: 0.625rem;
+  color: var(--campuscare-crimson);
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -608,7 +607,7 @@
 }
 
 .student-notification-dot.unread {
-  background: #800020;
+  background: var(--campuscare-crimson);
 }
 
 .student-notification-content {
@@ -629,8 +628,8 @@
 
 .student-notification-new {
   flex: 0 0 auto;
-  color: #800020;
-  font-size: 0.55rem;
+  color: var(--campuscare-crimson);
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -640,7 +639,7 @@
   overflow: hidden;
   margin-top: 0.2rem;
   color: #64748b;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -650,7 +649,7 @@
   overflow: hidden;
   margin-top: 0.35rem;
   color: #334155;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -692,7 +691,7 @@
   justify-content: center;
   border-radius: 0.75rem;
   background: #fef2f2;
-  color: #800020;
+  color: var(--campuscare-crimson);
 }
 
 .student-help-icon {
@@ -760,9 +759,9 @@
 .student-help-action {
   margin-top: auto;
   padding: 0.6rem 0.85rem;
-  border: 1px solid #800020;
+  border: 1px solid var(--campuscare-crimson);
   border-radius: 0.6rem;
-  background: #800020;
+  background: var(--campuscare-crimson);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 650;
@@ -776,7 +775,7 @@
 .student-help-action.secondary {
   border-color: #e2e8f0;
   background: #fff;
-  color: #800020;
+  color: var(--campuscare-crimson);
 }
 
 .student-help-action.secondary:hover {
@@ -888,7 +887,7 @@
 }
 
 .user-status {
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   color: #64748b;
 }
 
@@ -963,7 +962,7 @@
 }
 
 .welcome-student-id svg {
-  color: #800020;
+  color: var(--campuscare-crimson);
   flex-shrink: 0;
 }
 
@@ -1050,7 +1049,7 @@
 .file-case-btn:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 3px rgba(128, 0, 32, 0.3),
+    0 0 0 3px rgba(197, 3, 55, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -1432,7 +1431,7 @@
   }
 
   .dashboard-container > .navbar .brand-name {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: 0.01em;
   }
 
@@ -1503,13 +1502,13 @@
 
   .dashboard-container > .navbar .brand-name {
     overflow: hidden;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     text-overflow: ellipsis;
   }
 
   .dashboard-container > .navbar .brand-sub {
     gap: 0.25rem;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 
   .dashboard-container > .navbar .student-notifications-button {
@@ -1519,15 +1518,12 @@
 
   .dashboard-container > .navbar .student-logout-button {
     padding: 0.5rem 0.65rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }
 
 /* Student dashboard layout */
 .dashboard-container {
-  --campuscare-crimson: #111827;
-  --campuscare-crimson-dark: #404040;
-  --campuscare-crimson-soft: #f1f5f9;
   min-height: 100vh;
   padding: 0;
   background: #f1f5f9;
@@ -1636,7 +1632,7 @@
 .student-sidebar-brand small {
   margin-top: 0.15rem;
   color: #64748b;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.07em;
 }
@@ -1690,7 +1686,7 @@
 .student-sidebar-link.active {
   background: #f1f5f9;
   color: #0f172a;
-  box-shadow: inset 3px 0 #111827;
+  box-shadow: inset 3px 0 var(--campuscare-crimson);
 }
 
 .student-sidebar-link svg,
@@ -1751,7 +1747,7 @@
 .student-topbar-title span {
   margin-bottom: 0.15rem;
   color: #64748b;
-  font-size: 0.59rem;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.14em;
 }
@@ -1785,7 +1781,7 @@
   border-radius: 50%;
   background: #f1f5f9;
   color: #334155;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -1798,7 +1794,7 @@
 .student-profile-copy strong {
   overflow: hidden;
   color: #0f172a;
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1808,7 +1804,7 @@
   overflow: hidden;
   max-width: 12rem;
   color: #64748b;
-  font-size: 0.63rem;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1878,7 +1874,7 @@
 .welcome-date {
   margin-bottom: 1.15rem;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .welcome-heading {
@@ -1940,7 +1936,7 @@
   z-index: 3;
   right: 1.6rem;
   bottom: 1.35rem;
-  border-color: var(--campuscare-crimson);
+  border-color: var(--campuscare-crimson-dark);
   background: var(--campuscare-crimson);
   color: #fff;
   box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
@@ -1992,7 +1988,7 @@
 
 .metric-label {
   color: #64748b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .summary-icon {
@@ -2012,7 +2008,7 @@
 
 .metric-sub {
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .grievance-section {
@@ -2061,7 +2057,7 @@
 
 .daily-notice-eyebrow {
   color: #64748b;
-  font-size: 0.53rem;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.12em;
 }
@@ -2078,7 +2074,7 @@
   background: transparent;
   color: var(--campuscare-crimson);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2130,7 +2126,7 @@
 
 .daily-notice-item strong {
   color: #1e293b;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 750;
   line-height: 1.35;
 }
@@ -2138,7 +2134,7 @@
 .daily-notice-item small {
   overflow: hidden;
   color: #64748b;
-  font-size: 0.61rem;
+  font-size: 0.75rem;
   line-height: 1.45;
   text-overflow: ellipsis;
 }
@@ -2161,7 +2157,7 @@
 .daily-notice-empty p {
   max-width: 13rem;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -2178,7 +2174,7 @@
   background: var(--campuscare-crimson);
   color: #fff;
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.16s ease, transform 0.16s ease;
@@ -2193,7 +2189,7 @@
   padding: 1rem clamp(1.25rem, 3vw, 2.5rem);
   border: 0;
   color: #9a92a8;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
 }
 
 .student-help-intro,
@@ -2295,7 +2291,7 @@
   }
 
   .student-sidebar-link.active {
-    box-shadow: inset 0 -3px #111827;
+    box-shadow: inset 0 -3px var(--campuscare-crimson);
   }
 
   .student-sidebar-logout {
@@ -2356,7 +2352,7 @@
   .student-sidebar-link {
     min-height: 2.4rem;
     padding: 0.5rem 0.6rem;
-    font-size: 0.67rem;
+    font-size: 0.75rem;
   }
 
   .student-sidebar-link svg {
@@ -2375,7 +2371,7 @@
   }
 
   .student-topbar-title span {
-    font-size: 0.52rem;
+    font-size: 0.75rem;
   }
 
   .student-topbar-actions {
@@ -2425,7 +2421,7 @@
   .welcome-sub {
     max-width: 19rem;
     padding-right: 1rem;
-    font-size: 0.69rem;
+    font-size: 0.75rem;
   }
 
   .welcome-illustration {
@@ -2452,7 +2448,7 @@
     bottom: 0.85rem;
     left: 1.15rem;
     padding: 0.48rem 0.7rem;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 
   .welcome-banner .file-case-icon-badge {
@@ -2477,7 +2473,7 @@
   }
 
   .metric-label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     line-height: 1.35;
   }
 
@@ -2496,7 +2492,7 @@
   }
 
   .metric-sub {
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     line-height: 1.35;
   }
 

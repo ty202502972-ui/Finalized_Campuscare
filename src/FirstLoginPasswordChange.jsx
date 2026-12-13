@@ -26,7 +26,7 @@ export default function FirstLoginPasswordChange({ user, onSubmit, onLogout }) {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main className="password-change-page flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
       <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-9">
         <p className="text-sm font-semibold text-slate-600">CampusCare · Secure account setup</p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-950">Set your new password</h1>

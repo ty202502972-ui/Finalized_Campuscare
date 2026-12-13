@@ -1,0 +1,269 @@
+.campuscare-landing {
+  --campuscare-crimson: #e01612;
+  --campuscare-crimson-dark: #a70d09;
+  --campuscare-crimson-soft: #3a100e;
+  --campuscare-ink: #f5eeeb;
+  --campuscare-muted: #b9a7a3;
+  --campuscare-surface: #1a0d0b;
+  --campuscare-canvas: #0b0302;
+  --campuscare-border: #48231f;
+  background-color: var(--campuscare-canvas);
+}
+
+.campuscare-landing ::selection {
+  background: var(--campuscare-crimson);
+  color: #fff;
+}
+
+.campuscare-landing [class~="bg-[#c50337]"] {
+  background-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="text-[#c50337]"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="border-[#c50337]"] {
+  border-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="caret-[#c50337]"] {
+  caret-color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing [class~="hover:bg-[#02060e]"]:hover {
+  background-color: var(--campuscare-crimson-dark) !important;
+}
+
+.campuscare-landing [class~="text-[#00A3FF]"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing .landing-background-art {
+  background-color: var(--campuscare-canvas);
+}
+
+.campuscare-landing .landing-header,
+.campuscare-landing .landing-header.is-scrolled {
+  border-color: rgb(255 255 255 / 12%);
+  background-color: rgb(11 3 2 / 92%);
+}
+
+.campuscare-landing article,
+.campuscare-landing aside,
+.campuscare-landing #contact > div > div,
+.campuscare-landing main > section[class*="rounded-3xl"],
+.campuscare-landing #community > div.rounded-2xl,
+.campuscare-landing #faq > div > div.rounded-2xl {
+  border-color: var(--campuscare-border) !important;
+  background-color: rgb(26 13 11 / 94%) !important;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 34%);
+}
+
+.campuscare-landing article span[class*="bg-slate-100"],
+.campuscare-landing .landing-menu-toggle {
+  border-color: var(--campuscare-border);
+  background-color: #29120f !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing #contact input,
+.campuscare-landing #contact textarea {
+  border-color: var(--campuscare-border) !important;
+  background-color: #100605 !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing #contact input:focus,
+.campuscare-landing #contact textarea:focus {
+  background-color: #180a08 !important;
+}
+
+.campuscare-landing .landing-nav-link:hover {
+  background-color: rgb(224 22 18 / 16%) !important;
+}
+
+.campuscare-landing .landing-header > button:last-child:hover {
+  box-shadow: 0 6px 16px rgb(224 22 18 / 24%);
+}
+
+.campuscare-landing [class~="bg-white"] {
+  border-color: var(--campuscare-border);
+  background-color: var(--campuscare-surface) !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing [class~="bg-rose-50"] {
+  background-color: var(--campuscare-crimson-soft) !important;
+}
+
+.campuscare-landing [class~="border-rose-100"] {
+  border-color: var(--campuscare-border) !important;
+}
+
+.campuscare-landing [class~="text-rose-600"],
+.campuscare-landing [class~="text-rose-500"],
+.campuscare-landing [class~="focus-visible:outline-rose-600"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing[data-theme="light"] {
+  --campuscare-crimson: #c50337;
+  --campuscare-crimson-dark: #a3002e;
+  --campuscare-crimson-soft: #fff1f4;
+  --campuscare-ink: #1e293b;
+  --campuscare-muted: #64748b;
+  --campuscare-surface: #fff;
+  --campuscare-canvas: #f8fafc;
+  --campuscare-border: #e2e8f0;
+  background-color: var(--campuscare-canvas) !important;
+  color: var(--campuscare-ink);
+}
+
+.campuscare-landing[data-theme="light"] .landing-background-art {
+  background-color: #f8fafc;
+}
+
+.campuscare-landing[data-theme="light"] .landing-side-rays {
+  opacity: 0.28;
+}
+
+.campuscare-landing[data-theme="light"] .landing-background-justice {
+  filter: saturate(0.95) brightness(1);
+  mix-blend-mode: normal;
+  opacity: 0.62;
+}
+
+.campuscare-landing[data-theme="light"] .landing-header,
+.campuscare-landing[data-theme="light"] .landing-header.is-scrolled {
+  border-color: #e2e8f0;
+  background-color: rgb(255 255 255 / 94%);
+}
+
+.campuscare-landing[data-theme="light"] .landing-header > a > span:first-child {
+  border-color: #fecdd3;
+  background-color: #fff1f2;
+  color: #c50337;
+}
+
+.campuscare-landing[data-theme="light"] .landing-header > a > span:first-child img {
+  filter: none;
+}
+
+.campuscare-landing[data-theme="light"] .landing-header > a > span:last-child > span:first-child,
+.campuscare-landing[data-theme="light"] h1,
+.campuscare-landing[data-theme="light"] h2,
+.campuscare-landing[data-theme="light"] h3,
+.campuscare-landing[data-theme="light"] .landing-nav-link {
+  color: #172033;
+}
+
+.campuscare-landing[data-theme="light"] p,
+.campuscare-landing[data-theme="light"] footer {
+  color: #475569;
+}
+
+.campuscare-landing[data-theme="light"] article,
+.campuscare-landing[data-theme="light"] aside,
+.campuscare-landing[data-theme="light"] #contact > div > div,
+.campuscare-landing[data-theme="light"] main > section[class*="rounded-3xl"],
+.campuscare-landing[data-theme="light"] #community > div.rounded-2xl,
+.campuscare-landing[data-theme="light"] #faq > div > div.rounded-2xl {
+  border-color: #e2e8f0 !important;
+  background-color: rgb(255 255 255 / 96%) !important;
+  box-shadow: 0 14px 34px rgb(15 23 42 / 8%);
+}
+
+.campuscare-landing[data-theme="light"] article span[class*="bg-slate-100"] {
+  border-color: #e2e8f0;
+  background-color: #f1f5f9 !important;
+  color: #475569;
+}
+
+.campuscare-landing[data-theme="light"] #contact input,
+.campuscare-landing[data-theme="light"] #contact textarea {
+  border-color: #cbd5e1 !important;
+  background-color: #fff !important;
+  color: #172033;
+}
+
+.campuscare-landing[data-theme="light"] #contact input::placeholder,
+.campuscare-landing[data-theme="light"] #contact textarea::placeholder {
+  color: #64748b;
+}
+
+.campuscare-landing[data-theme="light"] #contact input:focus,
+.campuscare-landing[data-theme="light"] #contact textarea:focus {
+  background-color: #fff !important;
+}
+
+.campuscare-landing[data-theme="light"] #faq summary,
+.campuscare-landing[data-theme="light"] #contact label {
+  color: #334155;
+}
+
+.campuscare-landing[data-theme="light"] footer {
+  border-color: #cbd5e1;
+}
+
+.campuscare-landing[data-theme="light"] footer a,
+.campuscare-landing[data-theme="light"] .campus-photo-heading h2 {
+  color: #172033;
+}
+
+.campuscare-landing[data-theme="light"] .landing-menu-toggle,
+.campuscare-landing[data-theme="light"] .landing-theme-toggle {
+  border-color: #cbd5e1;
+  background-color: #f8fafc !important;
+  color: #334155;
+}
+
+.campuscare-landing[data-theme="light"] .landing-theme-toggle:hover,
+.campuscare-landing[data-theme="light"] .landing-menu-toggle:hover {
+  border-color: #e8bbc5;
+  background-color: #fff1f2 !important;
+  color: var(--campuscare-crimson);
+}
+
+.campuscare-landing[data-theme="light"] .landing-nav-link:hover,
+.campuscare-landing[data-theme="light"] .landing-nav-link:focus-visible {
+  color: var(--campuscare-crimson);
+}
+
+.campuscare-landing[data-theme="light"] [class~="bg-white"] {
+  border-color: #e2e8f0;
+  background-color: #fff !important;
+  color: #334155;
+}
+
+.campuscare-landing[data-theme="light"] [class~="bg-rose-50"] {
+  background-color: #fff1f2 !important;
+}
+
+.campuscare-landing[data-theme="light"] [class~="border-rose-100"] {
+  border-color: #fecdd3 !important;
+}
+
+.campuscare-landing[data-theme="light"] [class~="text-rose-600"],
+.campuscare-landing[data-theme="light"] [class~="text-rose-500"],
+.campuscare-landing[data-theme="light"] [class~="focus-visible:outline-rose-600"] {
+  color: var(--campuscare-crimson) !important;
+}
+
+.campuscare-landing[data-theme="light"] .campus-photo-gallery {
+  background-color: #e2e8f0;
+}
+
+.campuscare-landing[data-theme="light"] .campus-video-frame {
+  border-color: #cbd5e1;
+  background-color: #e2e8f0;
+  box-shadow: 0 18px 48px rgb(15 23 42 / 12%);
+}
+
+@media (max-width: 767px) {
+  .campuscare-landing[data-theme="light"] .landing-nav-links {
+    border-color: #e2e8f0;
+    background-color: #fff;
+    box-shadow: 0 18px 38px rgb(15 23 42 / 14%);
+  }
+}

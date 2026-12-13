@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Clock, FileText, ShieldCheck, UserCheck } from 'lucide-react';
+import MagicBento from './MagicBento.jsx';
 import { buildPdf } from './pdfLite.js';
 import './WebAnalytics.css';
 
@@ -302,13 +304,50 @@ export default function WebAnalytics({ onViewComplaint }) {
   const s = overview?.summary;
   const pages = Math.max(1, Math.ceil(table.total / pageSize));
 
-  const cards = s ? [
-    ['Total complaints', s.total, `${s.rejected} rejected`],
-    ['Resolved', s.resolved, `${s.resolutionRate}% resolution rate`],
-    ['Open / pending', s.open, `${s.unresolved} not yet resolved`],
-    ['Unique student filers', s.students, 'distinct students'],
-    ['Avg. resolution time (estimated)', fmtHours(s.avgResolutionHours), 'resolved cases only'],
-  ] : [];
+  const cards = [
+    {
+      id: 'total',
+      label: 'Total complaints',
+      value: s ? s.total : '…',
+      description: s ? `${s.rejected} rejected` : 'Loading summary…',
+      icon: <FileText size={16} aria-hidden="true" />,
+    },
+    {
+      id: 'resolved',
+      label: 'Resolved',
+      value: s ? s.resolved : '…',
+      description: s ? `${s.resolutionRate}% resolution rate` : 'Loading summary…',
+      icon: <CheckCircle2 size={16} aria-hidden="true" />,
+    },
+    {
+      id: 'open',
+      label: 'Open / pending',
+      value: s ? s.open : '…',
+      description: s ? `${s.unresolved} not yet resolved` : 'Loading summary…',
+      icon: <Clock size={16} aria-hidden="true" />,
+    },
+    {
+      id: 'rate',
+      label: 'Resolution rate',
+      value: s ? `${s.resolutionRate}%` : '…',
+      description: 'of complaints resolved',
+      icon: <ShieldCheck size={16} aria-hidden="true" />,
+    },
+    {
+      id: 'students',
+      label: 'Unique student filers',
+      value: s ? s.students : '…',
+      description: 'distinct students',
+      icon: <UserCheck size={16} aria-hidden="true" />,
+    },
+    {
+      id: 'resolution-time',
+      label: 'Avg. resolution time',
+      value: s ? fmtHours(s.avgResolutionHours) : '…',
+      description: 'resolved cases only',
+      icon: <Clock size={16} aria-hidden="true" />,
+    },
+  ];
 
   const columns = [
     ['ticket', 'Ticket ID'], ['title', 'Complaint title'], ['category', 'Category'], ['department', 'Department'],
@@ -458,16 +497,41 @@ export default function WebAnalytics({ onViewComplaint }) {
 
       {error && <div className="wa-banner err" role="alert">{error}</div>}
 
-      {/* cards */}
-      <div className={`wa-cards ${loading ? 'loading' : ''}`}>
-        {(s ? cards : Array.from({ length: 5 }, () => ['', '', ''])).map(([l, v, sub], i) => (
-          <div key={i} className="wa-stat">
-            <span>{l || ' '}</span>
-            <strong>{v}</strong>
-            <small>{sub || ' '}</small>
-          </div>
-        ))}
-      </div>
+      <MagicBento
+        items={cards.map((card) => ({
+          id: card.id,
+          label: card.label,
+          content: (
+            <>
+              <div className="magic-bento__header">
+                <span className="magic-bento__icon">{card.icon}</span>
+                <span className="magic-bento__label">{card.label}</span>
+              </div>
+              <div className="wa-magic-value">{card.value}</div>
+              <div className="magic-bento__text">
+                <p className="magic-bento__description">{card.description}</p>
+              </div>
+            </>
+          ),
+        }))}
+        columns={4}
+        rowHeight={200}
+        gap={12}
+        radius={20}
+        enableBorderGlow
+        enableSpotlight
+        spotlightRadius={300}
+        clickEffect
+        enableStars={false}
+        particleCount={24}
+        enableTilt={false}
+        enableMagnetism={false}
+        textAutoHide
+        intro
+        theme="light"
+        glowColor="#c50337"
+        className={`wa-magic-bento${loading ? ' loading' : ''}`}
+      />
 
       {/* charts */}
       {s && s.total === 0 ? (

@@ -16,8 +16,8 @@
 }
 
 .my-grievances-eyebrow {
-  color: #800020;
-  font-size: 0.68rem;
+  color: #c50337;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -41,7 +41,7 @@
   padding: 0.75rem;
   border-radius: 10px;
   background: #fef2f2;
-  color: #800020;
+  color: #c50337;
 }
 
 .my-grievances-count strong {
@@ -49,7 +49,7 @@
 }
 
 .my-grievances-count span {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -82,8 +82,8 @@
 
 .grievance-search input:focus,
 .grievance-filter select:focus {
-  outline: 2px solid rgba(128, 0, 32, 0.18);
-  border-color: #800020;
+  outline: 2px solid rgba(197, 3, 55, 0.18);
+  border-color: #c50337;
 }
 
 .grievance-filter {
@@ -92,7 +92,7 @@
   flex-direction: column;
   gap: 0.3rem;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -128,7 +128,7 @@
   border-radius: 99px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -158,7 +158,7 @@
   margin-top: 1rem;
   padding-top: 0.85rem;
   border-top: 1px solid #f1f5f9;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .my-grievance-card-bottom > div {
@@ -204,10 +204,10 @@
   justify-content: center;
   margin-top: 1rem;
   padding: 0.55rem 0.85rem;
-  border: 1px solid #800020;
+  border: 1px solid #c50337;
   border-radius: 8px;
   background: #ffffff;
-  color: #800020;
+  color: #c50337;
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -216,12 +216,12 @@
 }
 
 .my-grievance-track-button:hover {
-  background: #800020;
+  background: #c50337;
   color: #ffffff;
 }
 
 .my-grievance-track-button:focus-visible {
-  outline: 3px solid rgba(128, 0, 32, 0.22);
+  outline: 3px solid rgba(197, 3, 55, 0.22);
   outline-offset: 2px;
 }
 
@@ -246,8 +246,8 @@
 }
 
 .my-grievance-edit-button:hover {
-  border-color: #800020;
-  color: #800020;
+  border-color: #c50337;
+  color: #c50337;
 }
 
 .my-grievance-withdraw-button {
@@ -266,7 +266,7 @@
 
 .my-grievance-edit-button:focus-visible,
 .my-grievance-withdraw-button:focus-visible {
-  outline: 3px solid rgba(128, 0, 32, 0.22);
+  outline: 3px solid rgba(197, 3, 55, 0.22);
   outline-offset: 2px;
 }
 
@@ -287,7 +287,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #800020;
+  color: #c50337;
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
@@ -409,7 +409,7 @@
 
 .ticket-tracking-activity time {
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .ticket-tracking-activity li > p {
@@ -423,7 +423,7 @@
 
 .ticket-tracking-label {
   color: #64748b;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -544,8 +544,8 @@
 
 .ticket-tracking-timeline li.complete .ticket-tracking-marker,
 .ticket-tracking-timeline li.current .ticket-tracking-marker {
-  border-color: #800020;
-  background: #800020;
+  border-color: #c50337;
+  background: #c50337;
 }
 
 .ticket-tracking-timeline li.current .ticket-tracking-marker {
@@ -608,7 +608,7 @@
   border: 0;
   border-radius: 8px;
   padding: 0.65rem 0.9rem;
-  background: #800020;
+  background: #c50337;
   color: #ffffff;
   font: inherit;
   font-size: 0.8rem;
@@ -662,7 +662,7 @@
 
 .complaint-brand {
   color: #2d3748;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.08em;
@@ -732,7 +732,7 @@
   border-radius: 50%;
   background: linear-gradient(135deg, #f9d7b2, #dfa96b);
   color: #4a2d10;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   overflow: hidden;
 }
@@ -788,7 +788,7 @@
   min-width: 4.7rem;
   text-align: center;
   color: #475569;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -823,7 +823,7 @@
   gap: 0.65rem;
   flex-wrap: wrap;
   color: #64748b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .complaint-age {
@@ -843,7 +843,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   color: #475569;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -884,18 +884,55 @@
   border-radius: 999px;
   background: #eef6ff;
   color: #1d4ed8;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
-.status-tag.in-progress {
-  background: #e0f2fe;
-  color: #0369a1;
+.status-tag-blue {
+  border: 1px solid #bfdbfe;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-tag-amber {
+  border: 1px solid #fcd34d;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-tag-violet {
+  border: 1px solid #c4b5fd;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.status-tag-orange {
+  border: 1px solid #fdba74;
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.status-tag-emerald {
+  border: 1px solid #86efac;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-tag-rose {
+  border: 1px solid #fda4af;
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.status-tag-slate {
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #334155;
 }
 
 .status-last-updated {
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .status-track {
@@ -912,8 +949,14 @@
   background: rgba(203, 213, 225, 0.9);
 }
 
-.status-track-segment.active {
-  background: linear-gradient(90deg, #1f8df8, #2563eb);
+.status-track-segment.completed {
+  background: var(--status-step-color, #2563eb);
+}
+
+.status-track-segment.current {
+  height: 0.42rem;
+  background: var(--status-step-color, #2563eb);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--status-step-color, #2563eb);
 }
 
 .status-labels {
@@ -931,7 +974,7 @@
   align-items: center;
   gap: 0.45rem;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -945,14 +988,18 @@
   background: rgba(148, 163, 184, 0.15);
 }
 
-.status-pill.ok::before,
+.status-pill.completed,
+.status-pill.current {
+  color: var(--status-step-color, #2563eb);
+}
+
+.status-pill.completed::before,
 .status-pill.current::before {
-  border-color: rgba(14, 165, 233, 0.65);
-  background: rgba(14, 165, 233, 0.18);
+  border-color: var(--status-step-color, #2563eb);
+  background: var(--status-step-color, #2563eb);
 }
 
 .status-pill.current {
-  color: #1f2937;
   font-weight: 700;
 }
 
@@ -984,7 +1031,7 @@
 
 .field-label {
   color: #64748b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .field-value {
@@ -1032,7 +1079,7 @@
   border-radius: 999px;
   background: rgba(255, 196, 109, 0.18);
   color: #b45309;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1073,7 +1120,7 @@
   gap: 1rem;
   margin-bottom: 0.7rem;
   color: #64748b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .attachment-list {
@@ -1093,7 +1140,7 @@
   border-radius: 10px;
   background: rgba(248, 250, 252, 0.8);
   color: #334155;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1160,7 +1207,7 @@
   height: 1.5rem;
   border-radius: 6px;
   background: rgba(148, 163, 184, 0.12);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1205,30 +1252,10 @@
   display: block;
   margin-bottom: 0.4rem;
   color: #64748b;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.status-tag.needs-info {
-  background: #f3e8ff;
-  color: #6b21a8;
-}
-
-.status-tag.rejected {
-  background: #ffe4e6;
-  color: #9f1239;
-}
-
-.status-tag.closed {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.status-tag.withdrawn {
-  background: #e2e8f0;
-  color: #334155;
 }
 
 .tracking-info-request,
@@ -1296,7 +1323,7 @@
 .tracking-activity-list time,
 .tracking-empty {
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .tracking-activity-list p {
@@ -1341,8 +1368,8 @@
 }
 
 .tracking-additional-info textarea:focus-visible {
-  outline: 2px solid rgba(128, 0, 32, 0.25);
-  border-color: #800020;
+  outline: 2px solid rgba(197, 3, 55, 0.25);
+  border-color: #c50337;
 }
 
 .tracking-additional-info button {
@@ -1354,7 +1381,7 @@
   padding: 0.55rem 0.9rem;
   border: 0;
   border-radius: 8px;
-  background: #800020;
+  background: #c50337;
   color: #ffffff;
   font: inherit;
   font-size: 0.78rem;
@@ -1381,7 +1408,7 @@
 }
 
 .attachment-card:hover {
-  color: #800020;
+  color: #c50337;
 }
 
 .attachment-thumb {
@@ -1392,7 +1419,7 @@
   place-items: center;
   border-radius: 8px;
   background: #f1f5f9;
-  color: #800020;
+  color: #c50337;
 }
 
 @media (max-width: 700px) {

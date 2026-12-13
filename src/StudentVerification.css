@@ -69,9 +69,9 @@
   align-items: center;
   justify-content: center;
   padding: 0.55rem 0.9rem;
-  border: 1px solid #800020;
+  border: 1px solid #c50337;
   border-radius: 0.625rem;
-  background: #800020;
+  background: #c50337;
   color: #fff;
   font-size: 0.875rem;
   font-weight: 600;
@@ -81,7 +81,7 @@
 
 .dashboard-container .student-verification-embedded .student-verification-send:hover:not(:disabled),
 .dashboard-container .student-verification-embedded .student-verification-continue:hover {
-  background: #66001a;
+  background: #02060e;
 }
 
 .dashboard-container .student-verification-embedded .student-verification-code-form {
@@ -135,7 +135,7 @@
 .dashboard-container .student-verification-embedded .student-verification-review {
   display: inline-flex;
   margin-top: 0.75rem;
-  color: #800020;
+  color: #c50337;
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: underline;

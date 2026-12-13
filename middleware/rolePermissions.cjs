@@ -4,12 +4,12 @@ const ROLES = Object.freeze({
   SUPERADMIN: 'superadmin',
 });
 
-const ADMIN_ROLES = Object.freeze([ROLES.ADMIN]);
-const PLATFORM_ADMIN_ROLES = Object.freeze([ROLES.ADMIN, ROLES.SUPERADMIN]);
+const ADMIN_ROLES = Object.freeze([ROLES.ADMIN, ROLES.SUPERADMIN]);
+const PLATFORM_ADMIN_ROLES = ADMIN_ROLES;
 
 const canManageAdminAccounts = (role) => role === ROLES.SUPERADMIN;
 const canManageAccountRole = (actorRole, targetRole) => (
-  targetRole === ROLES.ADMIN && canManageAdminAccounts(actorRole)
+  [ROLES.ADMIN, ROLES.SUPERADMIN].includes(targetRole) && canManageAdminAccounts(actorRole)
 );
 
 module.exports = {

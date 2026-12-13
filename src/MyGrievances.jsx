@@ -4,6 +4,11 @@ import './MyGrievances.css';
 import SubmitGrievance from './SubmitGrievance.jsx';
 import { apiRequest } from './apiClient.js';
 import { compareOpenComplaintsFirst } from './complaintOrdering.js';
+import {
+  getComplaintProgress,
+  getComplaintStepTone,
+  PROGRESS_TONE_COLORS,
+} from './complaintProgress.js';
 import { getUrgencyLevel } from './urgencyLevels.js';
 import useScrollReveal from './useScrollReveal.js';
 
@@ -44,22 +49,10 @@ function TicketTracking({
   informationError,
 }) {
   const [additionalInformation, setAdditionalInformation] = useState('');
-  const terminalStep = {
-    'Need More Information': 'Need More Info',
-    Rejected: 'Rejected',
-    Withdrawn: 'Withdrawn',
-    Closed: 'Closed',
-  }[grievance.status] || 'Resolved';
-  const statusSteps = ['Submitted', 'Under Review', 'In Progress', terminalStep];
-  const progressIndex = {
-    'Under Review': 1,
-    'Need More Information': 1,
-    'In Progress': 2,
-    Resolved: 3,
-    Closed: 3,
-    Rejected: 3,
-    Withdrawn: 3,
-  }[grievance.status] ?? 0;
+  const progress = getComplaintProgress(grievance.status);
+  const statusSteps = progress.steps;
+  const progressIndex = progress.progressIndex;
+  const progressColor = PROGRESS_TONE_COLORS[progress.tone];
   const isTerminal = ['Resolved', 'Rejected', 'Withdrawn', 'Closed'].includes(grievance.status);
 
   return (
@@ -100,7 +93,12 @@ function TicketTracking({
 
             <div className="complaint-status-block">
               <div className="complaint-status-header">
-                <span className={`status-tag ${grievance.statusClass || ''}`}>{grievance.status}</span>
+                <span
+                  className={`status-tag status-tag-${progress.tone}`}
+                  style={{ '--status-current-color': progressColor }}
+                >
+                  {grievance.status}
+                </span>
                 <span className="status-last-updated">{grievance.updated || 'Status update pending'}</span>
               </div>
 
@@ -108,7 +106,19 @@ function TicketTracking({
                 {statusSteps.map((step, index) => (
                   <span
                     key={step}
-                    className={`status-track-segment${index <= progressIndex ? ' active' : ''}`}
+                    className={`status-track-segment${
+                      index < progressIndex
+                        ? ' completed'
+                        : index === progressIndex
+                          ? ' current'
+                          : ''
+                    }`}
+                    style={index <= progressIndex
+                      ? {
+                        '--status-step-color': PROGRESS_TONE_COLORS[getComplaintStepTone(step)],
+                        backgroundColor: PROGRESS_TONE_COLORS[getComplaintStepTone(step)],
+                      }
+                      : undefined}
                   />
                 ))}
               </div>
@@ -116,8 +126,18 @@ function TicketTracking({
               <div className="status-labels" aria-label="Status labels">
                 {statusSteps.map((step, index) => (
                   <span
-                    className={`status-pill${index < progressIndex ? ' ok' : index === progressIndex ? ' current' : ''}`}
+                    className={`status-pill${
+                      index < progressIndex
+                        ? ' completed'
+                        : index === progressIndex
+                          ? ' current'
+                          : ''
+                    }`}
                     key={step}
+                    aria-current={index === progressIndex ? 'step' : undefined}
+                    style={index <= progressIndex
+                      ? { '--status-step-color': PROGRESS_TONE_COLORS[getComplaintStepTone(step)] }
+                      : undefined}
                   >
                     {step}
                   </span>

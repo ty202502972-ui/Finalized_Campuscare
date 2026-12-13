@@ -4,7 +4,7 @@ import {
   EyeOff,
   CheckCircle2,
 } from 'lucide-react';
-import campusCareAuthBackground from './assets/campuscare-auth-background.webp';
+import ladyJusticeCutout from './assets/lady-justice-cutout.png';
 import CampusCareLanding from './CampusCareLanding.jsx';
 import FirstLoginPasswordChange from './FirstLoginPasswordChange.jsx';
 import PrivacyNotice from './PrivacyNotice.jsx';
@@ -13,6 +13,7 @@ import PrivacyNotice from './PrivacyNotice.jsx';
 // admin queue (incl. analytics + PDF builder) or the superadmin console,
 // and vice versa. Landing/login stay in the initial bundle.
 const Register = lazy(() => import('./Register.jsx'));
+const ForgotPassword = lazy(() => import('./ForgotPassword.jsx'));
 const StudentVerification = lazy(() => import('./StudentVerification.jsx'));
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
 const SubmitGrievance = lazy(() => import('./SubmitGrievance.jsx'));
@@ -63,6 +64,10 @@ const getInitialView = () => {
 
   if (window.location.hash === '#register') {
     return 'register';
+  }
+
+  if (window.location.hash === '#forgot-password') {
+    return 'forgot-password';
   }
 
   if (window.location.hash === '#submit-grievance') {
@@ -177,12 +182,12 @@ export default function App() {
         setCurrentView('login');
         return;
       }
-      if (authSession?.user.role === 'superadmin' && requestedView !== 'superadmin' && requestedView !== 'privacy') {
+      if (authSession?.user.role === 'superadmin' && !['superadmin', 'admin', 'privacy'].includes(requestedView)) {
         window.location.hash = '#superadmin';
         setCurrentView('superadmin');
         return;
       }
-      if (requestedView === 'admin' && authSession?.user.role !== 'admin') {
+      if (requestedView === 'admin' && !['admin', 'superadmin'].includes(authSession?.user.role)) {
         const destination = getDefaultViewForUser(authSession.user);
         window.location.hash = `#${destination}`;
         setCurrentView(destination);
@@ -226,7 +231,6 @@ export default function App() {
     if (
       !authSession
       || authSession.user.mustChangePassword
-      || authSession.user.role === 'superadmin'
     ) return undefined;
 
     let active = true;
@@ -258,6 +262,12 @@ export default function App() {
   const handleGoToRegister = () => {
     setCurrentView('register');
     window.location.hash = '#register';
+  };
+
+  const handleGoToForgotPassword = () => {
+    setNotification(null);
+    setCurrentView('forgot-password');
+    window.location.hash = '#forgot-password';
   };
 
   const handleGoToLogin = async () => {
@@ -467,7 +477,8 @@ export default function App() {
     );
   }
 
-  if (currentView === 'admin') {
+  const canViewAdminQueue = ['admin', 'superadmin'].includes(authSession?.user.role);
+  if (currentView === 'admin' && canViewAdminQueue) {
     return (
       <div className="app-view-transition">
         <Suspense fallback={viewLoadingFallback}>
@@ -513,6 +524,16 @@ export default function App() {
     );
   }
 
+  if (currentView === 'forgot-password') {
+    return (
+      <div className="app-view-transition">
+        <Suspense fallback={viewLoadingFallback}>
+          <ForgotPassword onBackToLogin={handleGoToLogin} />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (currentView === 'verification') {
     return (
       <div className="app-view-transition">
@@ -544,7 +565,10 @@ export default function App() {
     );
   }
 
-  if (currentView === 'dashboard') {
+  if (
+    currentView === 'dashboard'
+    || (currentView === 'admin' && authSession?.user.role === 'student')
+  ) {
     return (
       <div className="app-view-transition">
         <Suspense fallback={viewLoadingFallback}>
@@ -581,22 +605,22 @@ export default function App() {
   }
 
   return (
-    <div className="app-view-transition min-h-screen w-full bg-[#f3f4f6] flex items-center justify-center p-4 md:p-8 font-sans antialiased">
+    <div className="app-view-transition login-page min-h-screen w-full bg-[#f3f4f6] flex items-center justify-center p-4 md:p-8 antialiased">
       <div className="w-full max-w-[1080px] bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[640px] border border-gray-100" data-scroll-reveal>
         <a
           href="#landing"
           onClick={handleGoToLanding}
           aria-label="Return to CampusCare home"
-          className="md:col-span-5 relative flex flex-col justify-end p-8 md:p-12 text-white overflow-hidden min-h-[340px] md:min-h-full cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-8px] focus-visible:outline-white"
+          className="login-hero-panel md:col-span-5 relative flex flex-col justify-end p-8 md:p-12 text-white overflow-hidden min-h-[340px] md:min-h-full cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-8px] focus-visible:outline-white"
         >
-          <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 hover:scale-105"
-            style={{
-              backgroundImage: `url("${campusCareAuthBackground}")`,
-            }}
+          <img
+            src={ladyJusticeCutout}
+            alt=""
+            aria-hidden="true"
+            className="login-hero-statue absolute inset-0 h-full w-full object-contain object-center transition-transform duration-700 hover:scale-105"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-black/30" />
+          <div className="login-hero-overlay absolute inset-0" />
 
           <div className="relative z-10 space-y-4">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
@@ -653,7 +677,7 @@ export default function App() {
                     value={identifier}
                     onChange={(event) => setIdentifier(event.target.value)}
                     placeholder="Student ID or WMSU email"
-                    className="w-full cursor-text caret-[#800020] px-3.5 py-2.5 sm:py-3 bg-white text-slate-900 font-semibold text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#800020]/20 focus:border-[#800020] transition-[border-color,box-shadow,background-color] placeholder:text-gray-400"
+                    className="w-full cursor-text caret-[#c50337] px-3.5 py-2.5 sm:py-3 bg-white text-slate-900 font-semibold text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c50337]/20 focus:border-[#c50337] transition-[border-color,box-shadow,background-color] placeholder:text-gray-400"
                   />
                 </div>
               </div>
@@ -689,15 +713,24 @@ export default function App() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full cursor-text caret-[#800020] px-3.5 py-2.5 sm:py-3 bg-white text-slate-900 font-semibold text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#800020]/20 focus:border-[#800020] transition-[border-color,box-shadow,background-color] placeholder:text-gray-400"
+                    className="w-full cursor-text caret-[#c50337] px-3.5 py-2.5 sm:py-3 bg-white text-slate-900 font-semibold text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c50337]/20 focus:border-[#c50337] transition-[border-color,box-shadow,background-color] placeholder:text-gray-400"
                   />
+                </div>
+                <div className="text-right">
+                  <button
+                    type="button"
+                    onClick={handleGoToForgotPassword}
+                    className="text-xs font-semibold text-[#c50337] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c50337]"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 bg-[#800020] hover:bg-[#66001a] text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg active:scale-[0.99] transition-[transform,color,background-color,box-shadow] duration-150 flex items-center justify-center gap-2 disabled:opacity-70 mt-2"
+                className="w-full py-3 px-4 bg-[#c50337] hover:bg-[#02060e] text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg active:scale-[0.99] transition-[transform,color,background-color,box-shadow] duration-150 flex items-center justify-center gap-2 disabled:opacity-70 mt-2"
               >
                 {isLoading ? (
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -709,7 +742,7 @@ export default function App() {
 
             <p className="text-center text-xs text-gray-500 font-normal pt-1">
               Don't have an active tracking ID?{' '}
-              <button type="button" onClick={handleGoToRegister} className="font-semibold text-[#800020] hover:underline">
+              <button type="button" onClick={handleGoToRegister} className="font-semibold text-[#c50337] hover:underline">
                 Register account
               </button>
             </p>

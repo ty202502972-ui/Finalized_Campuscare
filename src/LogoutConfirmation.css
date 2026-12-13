@@ -40,8 +40,8 @@
   place-items: center;
   margin: 0 auto 1rem;
   border-radius: 50%;
-  background: #fff1f3;
-  color: #800020;
+  background: #fbe9ed;
+  color: #c50337;
 }
 
 .logout-confirmation-dialog h2 {
@@ -87,16 +87,16 @@
 }
 
 .logout-confirmation-yes {
-  background: #800020;
+  background: #c50337;
   color: #fff;
 }
 
 .logout-confirmation-yes:hover {
-  background: #66001a;
+  background: #02060e;
 }
 
 .logout-confirmation-actions button:focus-visible {
-  outline: 3px solid rgba(128, 0, 32, 0.3);
+  outline: 3px solid rgba(197, 3, 55, 0.3);
   outline-offset: 2px;
 }
 

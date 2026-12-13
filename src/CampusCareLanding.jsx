@@ -1,20 +1,44 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ChevronDown, Clock, Heart, HelpCircle, Lock, Mail, MapPin, Menu, MessageSquare, Phone, Send, ShieldAlert, Sparkles, ArrowUpRight, UserCheck, Users, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Heart, HelpCircle, Lock, Mail, MapPin, Menu, MessageSquare, Moon, Phone, Send, ShieldAlert, Sparkles, Sun, ArrowUpRight, UserCheck, Users, X } from 'lucide-react';
 // The login and landing hero backgrounds were byte-identical PNGs; both now
 // share the single WebP copy (photos converted from PNG at quality 80).
-import campusBuildingBackground from './assets/campuscare-auth-background.webp';
-import campusCareLogo from './assets/campuscare-logo.png';
+import campusCareLogo from './assets/campuscare-logo-transparent.png';
+import ladyJustice from './assets/lady-justice.png';
 import campusLawn from './assets/wmsu-campus-lawn.webp';
 import engineeringBuilding from './assets/wmsu-engineering-building.webp';
 import heritageBuilding from './assets/wmsu-heritage-building.webp';
 import mainCampusBuilding from './assets/wmsu-main-campus-building.webp';
 import registrarBuilding from './assets/wmsu-registrar-building.webp';
 import studentCommunity from './assets/wmsu-student-community-palaro-2025.webp';
+import CircularGallery from './CircularGallery.jsx';
+import MaskedHeading from './MaskedHeading.jsx';
+import SideRays from './SideRays.jsx';
+
+const LANDING_THEME_STORAGE_KEY = 'campuscare-landing-theme';
+
+const getInitialLandingTheme = () => {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    return window.localStorage.getItem(LANDING_THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  } catch (error) {
+    console.error('Unable to read the saved landing-page theme.', error);
+    return 'dark';
+  }
+};
 
 export default function CampusCareLanding({ isAuthenticated = false, onLogin }) {
   const [contactStatus, setContactStatus] = useState('');
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(getInitialLandingTheme);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANDING_THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      console.error('Unable to save the landing-page theme.', error);
+    }
+  }, [theme]);
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -106,25 +130,46 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
   ];
   const tags = ['#CrimsonCares', '#NormaliteVoice', '#SafeSpacesWMSU', '#MentalWellness', '#StudentSolidarity'];
   const campusPhotos = [
-    { src: mainCampusBuilding, alt: 'A main campus building at Western Mindanao State University', caption: 'A campus built around possibility', layout: 'campus-photo--feature' },
-    { src: studentCommunity, alt: 'WMSU Gender Association students gathered at Palaro 2025', caption: 'Student voices shape a stronger community', layout: 'campus-photo--community' },
-    { src: engineeringBuilding, alt: 'The WMSU College of Engineering building', caption: 'College of Engineering', layout: 'campus-photo--detail' },
-    { src: registrarBuilding, alt: 'The University Registrar Building at WMSU', caption: 'University Registrar', layout: 'campus-photo--detail' },
-    { src: heritageBuilding, alt: 'A heritage-style academic building surrounded by trees on campus', caption: 'A familiar campus landmark', layout: 'campus-photo--wide' },
-    { src: campusLawn, alt: 'The WMSU campus lawn and academic building', caption: 'Space to grow, learn, and belong', layout: 'campus-photo--wide' },
+    { src: mainCampusBuilding, alt: 'A main campus building at Western Mindanao State University', title: 'Main Campus', caption: 'WMSU began as a provincial secondary school in Zamboanga in 1904. Its Normal Hall in Baliwasan was ready for full occupation in 1921, and the institution became a university in 1978.' },
+    { src: studentCommunity, alt: 'WMSU Gender Association students gathered at Palaro 2025', title: 'Student Community', caption: 'WMSU opened Palaro 2025 on October 20 at the Joaquin F. Enriquez Memorial Sports Complex. The week-long celebration brought students from different colleges together under the theme “One Spirit, One Goal, One WMSU.”' },
+    { src: engineeringBuilding, alt: 'The WMSU College of Engineering building', title: 'Engineering', caption: 'WMSU’s College of Engineering prepares future engineers to apply mathematics, science, and technology to societal problems. It is part of a university whose roots date to 1904 and whose university status began in 1978.' },
+    { src: registrarBuilding, alt: 'The University Registrar Building at WMSU', title: 'Registrar', caption: 'The University Registrar Building was turned over and blessed on September 2, 2025. WMSU says the new facility was designed to make academic services more efficient and student-centered.' },
+    { src: heritageBuilding, alt: 'A heritage-style academic building surrounded by trees on campus', title: 'Heritage Landmark', caption: 'WMSU’s official history records that construction of Normal Hall began in 1917 under architect Juan Arellano, and the hall was ready for full occupation in 1921. The university reported restoration planning for the historic Zamboanga Normal School building and other campus heritage structures in 2025.' },
+    { src: campusLawn, alt: 'The WMSU campus lawn and academic building', title: 'Campus Lawn', caption: 'WMSU’s story began in 1904 with 26 students at a secondary school in Zamboanga. More than a century later, its campus continues to serve generations of students as a state university.' },
   ];
+  const campusGalleryItems = campusPhotos.map(({ src, title, caption }) => ({
+    image: src,
+    text: title,
+    description: caption,
+  }));
 
   return (
-    <div className="relative min-h-screen overflow-clip bg-[#f7f8fa] font-sans text-slate-800 selection:bg-rose-100 selection:text-rose-600">
-      <div
-        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center opacity-25 blur-[2px]"
-        style={{
-          backgroundImage: `url("${campusBuildingBackground}")`,
-          maskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, black 42%, black 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, black 42%, black 100%)',
-        }}
-        aria-hidden="true"
-      />
+    <div data-theme={theme} className="campuscare-landing relative min-h-screen overflow-clip bg-[#02060e] text-slate-100 selection:bg-rose-100 selection:text-rose-600">
+      <div className="landing-background-art absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <SideRays
+          className="landing-side-rays"
+          rayColor1="#f59e0b"
+          rayColor2="#60a5fa"
+          origin="top-right"
+          speed={2.5}
+          intensity={2}
+          spread={2}
+          density={5}
+          followMouse
+          blend={0.6}
+          sharpness={0.5}
+          tilt={-20}
+          falloff={1.6}
+          glow={1}
+          saturation={1}
+          dust={0}
+          mouseInfluence={0.5}
+          intro
+          lightMode
+          opacity={1}
+        />
+        <div className="landing-background-justice landing-background-justice--lady" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
         <header className={`landing-header sticky top-4 z-40 flex items-center justify-between rounded-full border border-slate-200/80 bg-white/85 px-4 py-3.5 shadow-sm backdrop-blur-md sm:px-6${isScrolled ? ' is-scrolled' : ''}`}>
@@ -147,6 +192,17 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
           <button
             type="button"
+            className="landing-theme-toggle"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-pressed={theme === 'light'}
+            onClick={() => setTheme(currentTheme => currentTheme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
             className="landing-menu-toggle"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
@@ -156,21 +212,41 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
             {mobileMenuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
 
-          <button type="button" onClick={() => { setMobileMenuOpen(false); onLogin(); }} className="rounded-full bg-[#800020] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#660019]">
+          <button type="button" onClick={() => { setMobileMenuOpen(false); onLogin(); }} className="rounded-full bg-[#c50337] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#02060e]">
             {isAuthenticated ? 'Open Portal' : 'Log In'}
           </button>
         </header>
 
         <main id="top">
           <section className="mx-auto max-w-3xl pb-16 pt-20 text-center" data-scroll-reveal>
-            <h1 className="mb-6 text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-              Your voice, our commitment.
-            </h1>
+            <MaskedHeading
+              tag="h1"
+              text="Your voice, our commitment."
+              src={ladyJustice}
+              className="text-slate-900"
+              style={{ marginBottom: '1.5rem' }}
+              fillScale={1.25}
+              parallax={26}
+              reveal="scale"
+              trigger="view"
+              duration={1.1}
+              stagger={0.09}
+              drift={18}
+              hoverZoom={0}
+              align="center"
+              brightness={1}
+              saturation={1}
+              outline={false}
+              weight={900}
+              tracking={-0.03}
+              lineHeight={1.06}
+              textScale={0.1}
+            />
             <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-slate-600">
               A simple and secure platform for students to submit and track their complaints and concerns. Every voice matters, and every concern deserves action.
             </p>
             <div className="mb-10 flex flex-wrap items-center justify-center gap-4">
-              <button type="button" onClick={onLogin} className="flex items-center gap-2 rounded-full bg-[#800020] px-6 py-3 text-sm font-medium text-white shadow-md transition-[transform,background-color,box-shadow] hover:bg-[#660019] hover:shadow-lg">
+              <button type="button" onClick={onLogin} className="flex items-center gap-2 rounded-full bg-[#c50337] px-6 py-3 text-sm font-medium text-white shadow-md transition-[transform,background-color,box-shadow] hover:bg-[#02060e] hover:shadow-lg">
                 Submit a Concern <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button type="button" onClick={() => scrollToSection('about')} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
@@ -191,26 +267,62 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
           <section className="campus-photo-section mb-20" data-scroll-reveal aria-labelledby="campus-photo-title">
             <div className="campus-photo-heading">
-              <h2 id="campus-photo-title">A campus worth speaking up for.</h2>
+              <MaskedHeading
+                id="campus-photo-title"
+                text="A campus worth speaking up for."
+                src={mainCampusBuilding}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.11}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p>From the places we learn to the people who make WMSU feel like home, every Normalite deserves to be heard.</p>
             </div>
-            <div className="campus-photo-grid">
-              {campusPhotos.map(({ src, alt, caption, layout }, index) => (
-                <figure
-                  key={src}
-                  className={`campus-photo-tile ${layout}`}
-                  style={{ '--campus-photo-delay': `${Math.min(index * 65, 260)}ms` }}
-                >
-                  <img src={src} alt={alt} loading="lazy" decoding="async" />
-                  <figcaption>{caption}</figcaption>
-                </figure>
-              ))}
+            <div className="campus-photo-gallery">
+              <CircularGallery
+                items={campusGalleryItems}
+                bend={3}
+                textColor="#f8fafc"
+                borderRadius={0.05}
+                font="600 20px system-ui, sans-serif"
+                scrollEase={0.05}
+                itemSize={1}
+                itemAspect={0.78}
+                gap={0.26}
+                wave={1}
+                fadeEdges={0.12}
+                shadow={0.25}
+                scrollSpeed={2}
+                autoScroll={0}
+                snap
+                grayscale={false}
+                showTitles
+                openOnClick
+                intro
+                aria-label="WMSU campus photo gallery"
+              />
             </div>
           </section>
 
           <section className="campus-video-section" data-scroll-reveal aria-labelledby="campus-video-title">
             <div className="campus-video-heading">
-              <h2 id="campus-video-title">Welcome to Western Mindanao State University!</h2>
+              <MaskedHeading
+                id="campus-video-title"
+                text="Welcome to Western Mindanao State University!"
+                src={heritageBuilding}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.038}
+                weight={800}
+                lineHeight={1.15}
+              />
               <p>Watch the official video from WMSU Specials.</p>
             </div>
             <div className="campus-video-frame">
@@ -238,7 +350,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" /> Institutional Trust &amp; Mission
               </span>
-              <h2 className="mb-4 text-2xl font-bold text-slate-900 sm:text-3xl">About WMSU CampusCare</h2>
+              <MaskedHeading
+                text="About WMSU CampusCare"
+                src={mainCampusBuilding}
+                className="text-slate-900"
+                style={{ marginBottom: '1rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 Western Mindanao State University&apos;s official Student Complaint and Grievance Tracking System (SCGTS) — ensuring every Normalite has an impartial, safe, and transparent voice.
               </p>
@@ -268,8 +393,8 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <p className="max-w-xl text-xs text-slate-500">Sign in to submit a concern or view the status of a case you have already filed.</p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <button type="button" onClick={onLogin} className="rounded-full bg-[#800020] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#660019]">Submit a Concern</button>
-              <button type="button" onClick={onLogin} className="rounded-full bg-[#800020] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#660019]">Student Log In</button>
+              <button type="button" onClick={onLogin} className="rounded-full bg-[#c50337] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#02060e]">Submit a Concern</button>
+              <button type="button" onClick={onLogin} className="rounded-full bg-[#c50337] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#02060e]">Student Log In</button>
             </div>
           </section>
 
@@ -278,7 +403,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" aria-hidden="true" /> Normalite Solidarity &amp; Care
               </span>
-              <h2 className="mb-4 text-2xl font-bold text-slate-900 sm:text-3xl">A vibrant, caring community where every Normalite is heard.</h2>
+              <MaskedHeading
+                text="A vibrant, caring community where every Normalite is heard."
+                src={studentCommunity}
+                className="text-slate-900"
+                style={{ marginBottom: '1rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.042}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 CampusCare connects students, peer advocates, and counselors to help build a safe, empathetic, and uplifting Western Mindanao State University.
               </p>
@@ -311,7 +449,21 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> Helpful Information
               </span>
-              <h2 id="landing-faq-title" className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">Frequently Asked Questions</h2>
+              <MaskedHeading
+                id="landing-faq-title"
+                text="Frequently Asked Questions"
+                src={registrarBuilding}
+                className="text-slate-900"
+                style={{ marginBottom: '0.75rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 Quick answers about getting started, verification, and tracking a concern.
               </p>
@@ -370,7 +522,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" /> Get In Touch
               </span>
-              <h2 className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">Contact Support &amp; Helpdesk</h2>
+              <MaskedHeading
+                text="Contact Support & Helpdesk"
+                src={campusLawn}
+                className="text-slate-900"
+                style={{ marginBottom: '0.75rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs text-slate-600 sm:text-sm">Have questions regarding system guidelines, ticket statuses, or general campus support? Send us a message directly.</p>
             </div>
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">

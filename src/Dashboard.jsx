@@ -11,7 +11,7 @@ import {
   MapPin,
   ShieldCheck,
 } from 'lucide-react';
-import campusCareLogo from './assets/campuscare-logo.png';
+import campusCareLogo from './assets/campuscare-logo-transparent.png';
 import './Dashboard.css';
 import MyGrievances from './MyGrievances.jsx';
 import SubmitGrievance from './SubmitGrievance.jsx';

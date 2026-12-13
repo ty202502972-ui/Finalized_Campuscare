@@ -1,7 +1,7 @@
 /* Web Analytics — scoped under .wa so it can't leak into other admin pages */
 .wa {
-  --wa-red: #7d0a26;
-  --wa-red-soft: #fbeef1;
+  --wa-red: var(--campuscare-crimson);
+  --wa-red-soft: var(--campuscare-crimson-soft);
   --wa-ink: #181a20;
   --wa-mute: #6b7280;
   --wa-line: #e6e8ec;
@@ -27,7 +27,7 @@
 /* buttons */
 .wa-btn { font: inherit; font-weight: 600; border-radius: 999px; padding: 9px 18px; cursor: pointer; border: 1px solid transparent; transition: background .15s, border-color .15s; }
 .wa-btn.primary { background: var(--wa-red); color: #fff; }
-.wa-btn.primary:hover:not(:disabled) { background: #5f071d; }
+.wa-btn.primary:hover:not(:disabled) { background: var(--campuscare-crimson-dark); }
 .wa-btn.ghost { background: #fff; color: var(--wa-ink); border-color: var(--wa-line); }
 .wa-btn.ghost:hover:not(:disabled) { background: var(--wa-bg); }
 .wa-btn.sm { padding: 5px 12px; font-size: 13px; }
@@ -38,7 +38,7 @@
 
 /* filters */
 .wa-grid-f { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.wa-grid-f label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--wa-mute); font-weight: 600; }
+.wa-grid-f label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--wa-mute); font-weight: 600; }
 .wa-grid-f .wide { grid-column: span 4; }
 .wa input, .wa select { font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--wa-ink); border: 1px solid var(--wa-line); background: #fff; border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0; }
 .wa-f-actions { grid-column: span 2; display: flex; gap: 8px; justify-content: flex-end; }
@@ -49,14 +49,20 @@
 .wa-err { color: #b42318; margin: 10px 0 0; font-size: 13px; }
 .wa-banner.err { background: #fef3f2; border: 1px solid #fecdca; color: #b42318; padding: 10px 14px; border-radius: 12px; }
 
-/* stat cards */
-.wa-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.wa-cards.loading { opacity: .6; }
-.wa-stat { background: #fff; border: 1px solid var(--wa-line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-height: 96px; }
-.wa-stat span { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--wa-mute); font-weight: 600; }
-.wa-stat strong { font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; }
-.wa-stat small { color: var(--wa-mute); font-size: 12px; }
-.wa-stat:first-child strong { color: var(--wa-red); }
+.wa-magic-bento.loading { opacity: .6; }
+.wa-magic-bento .magic-bento__icon { color: var(--wa-red); }
+.wa-magic-value {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  color: var(--mb-ink);
+  font-size: clamp(26px, 3vw, 36px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
 
 /* charts */
 .wa-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -64,12 +70,12 @@
 .wa-chart-wrap { position: relative; }
 .wa-chart-wrap svg { width: 100%; height: auto; display: block; }
 .wa-grid { stroke: var(--wa-line); stroke-width: 1; }
-.wa-axis { font-size: 10px; fill: var(--wa-mute); }
+.wa-axis { font-size: 11px; fill: var(--wa-mute); }
 .wa-line { fill: none; stroke: var(--wa-red); stroke-width: 2.25; stroke-linejoin: round; }
 .wa-area { fill: var(--wa-red); opacity: .07; }
 .wa-dot { fill: #fff; stroke: var(--wa-red); stroke-width: 2; }
 .wa-tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--wa-ink); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 8px; pointer-events: none; white-space: nowrap; display: flex; flex-direction: column; }
-.wa-tip span { opacity: .7; font-size: 11px; }
+.wa-tip span { opacity: .7; font-size: 12px; }
 .wa-seg { display: inline-flex; background: var(--wa-bg); border-radius: 999px; padding: 3px; }
 .wa-seg button { font: inherit; font-size: 12px; font-weight: 600; border: 0; background: none; padding: 5px 12px; border-radius: 999px; cursor: pointer; color: var(--wa-mute); }
 .wa-seg button.on { background: #fff; color: var(--wa-red); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
@@ -77,7 +83,7 @@
 .wa-donut svg { width: 150px; flex: none; }
 .wa-donut circle { transition: stroke-width .12s; cursor: pointer; }
 .wa-donut-n { font-size: 22px; font-weight: 700; fill: var(--wa-ink); }
-.wa-donut-l { font-size: 9px; fill: var(--wa-mute); text-transform: uppercase; letter-spacing: .08em; }
+.wa-donut-l { font-size: 11px; fill: var(--wa-mute); text-transform: uppercase; letter-spacing: .08em; }
 .wa-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .wa-legend li { display: grid; grid-template-columns: 10px 1fr auto 52px; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 8px; font-size: 13px; }
 .wa-legend li.on { background: var(--wa-bg); }
@@ -101,7 +107,7 @@
 .wa-mini-search { max-width: 260px; }
 .wa-scroll { overflow-x: auto; }
 .wa table { width: 100%; border-collapse: collapse; min-width: 820px; }
-.wa th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--wa-mute); padding: 8px 10px; border-bottom: 1px solid var(--wa-line); cursor: pointer; white-space: nowrap; user-select: none; }
+.wa th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--wa-mute); padding: 8px 10px; border-bottom: 1px solid var(--wa-line); cursor: pointer; white-space: nowrap; user-select: none; }
 .wa th:hover { color: var(--wa-red); }
 .wa td { padding: 11px 10px; border-bottom: 1px solid #f0f1f4; vertical-align: middle; }
 .wa tbody tr:hover { background: #fafafb; }
@@ -135,13 +141,11 @@
 
 /* responsive */
 @media (max-width: 1100px) {
-  .wa-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wa-grid-f { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wa-grid-f .wide { grid-column: span 3; }
   .wa-f-actions { grid-column: span 3; }
 }
 @media (max-width: 700px) {
-  .wa-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wa-grid-f { grid-template-columns: 1fr 1fr; }
   .wa-grid-f .wide, .wa-f-actions { grid-column: span 2; }
   .wa-charts { grid-template-columns: 1fr; }

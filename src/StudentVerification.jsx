@@ -194,7 +194,7 @@ export default function StudentVerification({
 
         <div className={`student-verification-step mt-6 space-y-3 rounded-2xl border border-slate-200 p-4${embedded ? ' student-verification-step--embedded' : ''}`}>
           <h2 className="student-verification-step-title font-bold text-slate-800">1. Verify WMSU Email</h2>
-          <button type="button" onClick={sendCode} disabled={busy || emailVerified} className="student-verification-send rounded-lg bg-[#800020] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={sendCode} disabled={busy || emailVerified} className="student-verification-send rounded-lg bg-[#c50337] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {busy ? 'Working…' : 'Send verification code'}
           </button>
           <form onSubmit={verifyCode} className="student-verification-code-form flex gap-2">
@@ -240,7 +240,7 @@ export default function StudentVerification({
             <button
               type="button"
               onClick={() => setCorPreviewOpen(true)}
-              className="student-verification-review text-sm font-semibold text-[#800020] underline"
+              className="student-verification-review text-sm font-semibold text-[#c50337] underline"
             >
               Review submitted COR
             </button>
@@ -259,7 +259,7 @@ export default function StudentVerification({
                 : 'Complete both verification steps before filing a grievance.'}
             </p>
             {complete && (
-              <button type="button" onClick={onComplete} className="student-verification-continue rounded-lg bg-[#800020] px-4 py-2 text-sm font-semibold text-white">
+              <button type="button" onClick={onComplete} className="student-verification-continue rounded-lg bg-[#c50337] px-4 py-2 text-sm font-semibold text-white">
                 Go to Submit Case
               </button>
             )}
@@ -267,7 +267,7 @@ export default function StudentVerification({
         ) : (
           <div className="mt-6 flex justify-between gap-3">
             <button type="button" onClick={onBack} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Log Out</button>
-            <button type="button" onClick={onComplete} disabled={!complete} className="rounded-lg bg-[#800020] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" onClick={onComplete} disabled={!complete} className="rounded-lg bg-[#c50337] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
               Continue
             </button>
           </div>

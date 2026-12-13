@@ -1,5 +1,5 @@
 import { ArrowLeft, Database, Lock, Mail, ShieldCheck, UserCheck } from 'lucide-react';
-import campusCareLogo from './assets/campuscare-logo.png';
+import campusCareLogo from './assets/campuscare-logo-transparent.png';
 
 const privacySections = [
   {
@@ -41,15 +41,15 @@ const privacySections = [
 
 export default function PrivacyNotice({ onBackToLogin, onGoToLanding }) {
   return (
-    <div className="app-view-transition min-h-screen w-full bg-[#f3f4f6] px-4 py-8 sm:px-6 md:py-12 font-sans antialiased text-slate-800">
+    <div className="app-view-transition privacy-notice min-h-screen w-full bg-[#f3f4f6] px-4 py-8 sm:px-6 md:py-12 antialiased text-slate-800">
       <main className="mx-auto max-w-4xl rounded-3xl border border-gray-200/80 bg-white shadow-xl overflow-hidden">
-        <header className="border-b border-gray-100 bg-gradient-to-r from-[#800020] to-[#5e0017] px-6 py-7 text-white sm:px-10">
+        <header className="border-b border-gray-100 bg-gradient-to-r from-[#c50337] to-[#02060e] px-6 py-7 text-white sm:px-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <img
                 src={campusCareLogo}
                 alt="CampusCare logo"
-                className="h-10 w-10 rounded-xl bg-white/95 p-1 object-contain shadow-sm"
+                className="h-10 w-10 rounded-xl bg-rose-100/90 p-1 object-contain"
               />
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-rose-100">
@@ -65,7 +65,7 @@ export default function PrivacyNotice({ onBackToLogin, onGoToLanding }) {
               <button
                 type="button"
                 onClick={onBackToLogin}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#800020] shadow-sm transition-colors hover:bg-rose-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#c50337] shadow-sm transition-colors hover:bg-rose-50"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to Log In
@@ -97,7 +97,7 @@ export default function PrivacyNotice({ onBackToLogin, onGoToLanding }) {
                   className="rounded-2xl border border-gray-200/80 bg-slate-50/70 p-5 space-y-3"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#800020]/10 text-[#800020]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#c50337]/10 text-[#c50337]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <h2 className="text-sm font-bold text-slate-900">{section.title}</h2>
@@ -114,12 +114,12 @@ export default function PrivacyNotice({ onBackToLogin, onGoToLanding }) {
 
           <section className="rounded-2xl border border-gray-200/80 bg-white p-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#800020]" aria-hidden="true" />
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#c50337]" aria-hidden="true" />
               <div className="text-xs text-slate-600">
                 <p className="font-semibold text-slate-900">Data Privacy &amp; Grievance Support Contact</p>
                 <p>
                   Office of Student Affairs (OSAS), Normal Road, Baliwasan, Zamboanga City ·{' '}
-                  <a href="mailto:osas@wmsu.edu.ph" className="font-semibold text-[#800020] hover:underline">
+                  <a href="mailto:osas@wmsu.edu.ph" className="font-semibold text-[#c50337] hover:underline">
                     osas@wmsu.edu.ph
                   </a>
                 </p>
@@ -128,7 +128,7 @@ export default function PrivacyNotice({ onBackToLogin, onGoToLanding }) {
             <button
               type="button"
               onClick={onBackToLogin}
-              className="self-start rounded-xl bg-[#800020] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#66001a] sm:self-center"
+              className="self-start rounded-xl bg-[#c50337] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#02060e] sm:self-center"
             >
               Return to Sign In
             </button>

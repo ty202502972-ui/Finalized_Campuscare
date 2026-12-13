@@ -39,7 +39,7 @@
   border: 1px solid #fecaca;
   border-radius: 50%;
   background: #fef2f2;
-  color: #800020;
+  color: #c50337;
 }
 
 .confirmation-prompt-card h2 {
@@ -206,7 +206,7 @@
 .confirmation-ticket-label {
   margin-bottom: 0.15rem;
   color: #64748b;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -252,7 +252,7 @@
 
 .confirmation-detail-label {
   color: #94a3b8;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 

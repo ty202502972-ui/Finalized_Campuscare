@@ -172,8 +172,9 @@ router.get('/reviewers', authorizeRoles(...ADMIN_ROLES), async (_req, res) => {
     const result = await db.query(
       `SELECT id, full_name
        FROM users
-       WHERE role = 'admin' AND is_active = TRUE
+       WHERE role = ANY($1::varchar[]) AND is_active = TRUE
        ORDER BY full_name, id`,
+      [ADMIN_ROLES],
     );
     return res.json({
       reviewers: result.rows.map((row) => ({ id: row.id, fullName: row.full_name })),
@@ -791,9 +792,9 @@ router.patch('/:complaintId/reviewer', authorizeRoles(...ADMIN_ROLES), async (re
     const reviewerResult = await client.query(
       `SELECT id, full_name
        FROM users
-       WHERE id = $1 AND role = 'admin' AND is_active = TRUE
+       WHERE id = $1 AND role = ANY($2::varchar[]) AND is_active = TRUE
        FOR UPDATE`,
-      [reviewerId],
+      [reviewerId, ADMIN_ROLES],
     );
     const reviewer = reviewerResult.rows[0];
     if (!reviewer) {

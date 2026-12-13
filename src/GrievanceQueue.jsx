@@ -26,8 +26,14 @@ import {
 import LogoutConfirmation from './LogoutConfirmation.jsx';
 import CorPreviewModal from './CorPreviewModal.jsx';
 import { apiRequest } from './apiClient.js';
-import campusCareLogo from './assets/campuscare-logo.png';
+import campusCareLogo from './assets/campuscare-logo-transparent.png';
 import { compareOpenComplaintsFirst } from './complaintOrdering.js';
+import {
+  getComplaintProgress,
+  getComplaintStepTone,
+  PROGRESS_TONE_COLORS,
+  PROGRESS_TONE_CLASSES,
+} from './complaintProgress.js';
 import { getUrgencyLevel } from './urgencyLevels.js';
 import useScrollReveal from './useScrollReveal.js';
 import './GrievanceQueue.css';
@@ -69,7 +75,7 @@ const mapComplaintToCase = (complaint, slaSettings) => {
     location: complaint.location || '',
     attachment: complaint.attachment || null,
     avatar: (complaint.submittedByName || complaint.submittedBy || 'S').slice(0, 2).toUpperCase(),
-    avatarBg: 'bg-rose-100 text-[#800020]',
+    avatarBg: 'bg-rose-100 text-[#c50337]',
     category: complaint.category,
     urgency,
     urgencyLabel: getUrgencyLevel(urgency).label,
@@ -870,30 +876,20 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
   const selectedCaseSubmittedAt = selectedCase ? new Date(selectedCase.submittedAt) : null;
   const selectedCaseAllowsResponse = selectedCase
     && !['Resolved', 'Rejected', 'Withdrawn', 'Closed'].includes(selectedCase.status);
-  const selectedCaseProgressIndex = selectedCase?.status === 'Under Review'
-    ? 1
-    : selectedCase?.status === 'In Progress'
-      ? 2
-      : ['Resolved', 'Rejected', 'Withdrawn', 'Closed'].includes(selectedCase?.status)
-        ? 3
-        : -1;
-  const selectedCaseTimeline = [
-    'Submitted',
-    'Under Review',
-    'In Progress',
-    selectedCase?.status === 'Need More Information'
-      ? 'Need More Info'
-      : selectedCase?.status === 'Rejected'
-        ? 'Rejected'
-        : selectedCase?.status === 'Withdrawn'
-          ? 'Withdrawn'
-          : selectedCase?.status === 'Closed'
-            ? 'Closed'
-            : 'Resolved',
-  ];
+  const selectedCaseProgress = getComplaintProgress(selectedCase?.status);
+  const selectedCaseProgressIndex = selectedCaseProgress.progressIndex;
+  const selectedCaseTimeline = selectedCaseProgress.steps;
+  const selectedCaseActiveTone = PROGRESS_TONE_CLASSES[selectedCaseProgress.tone];
+  const getProgressStepClasses = (step, index) => {
+    if (index > selectedCaseProgressIndex) return 'h-2 bg-slate-200';
+    const toneClasses = PROGRESS_TONE_CLASSES[getComplaintStepTone(step)];
+    return `${index === selectedCaseProgressIndex ? 'h-3' : 'h-2.5'} ${toneClasses.bar} ${
+      index === selectedCaseProgressIndex ? `ring-2 ring-offset-2 ${toneClasses.ring}` : ''
+    }`;
+  };
 
   return (
-    <div className="admin-dashboard app-viewport-shell flex bg-slate-100 text-slate-700 font-sans p-2 sm:p-4">
+    <div className="admin-dashboard app-viewport-shell flex bg-slate-100 text-slate-700 p-2 sm:p-4">
       {/* Container Card */}
       <div className="flex flex-1 bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
         
@@ -989,23 +985,32 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                 >
                   {adminMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
                 </button>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rose-200 bg-rose-50 text-[#800020]">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rose-200 bg-rose-50 text-[#c50337]">
                   <img src={campusCareLogo} alt="" aria-hidden="true" className="h-full w-full rounded-full object-contain" />
                 </span>
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-sm font-bold tracking-tight text-slate-900">CampusCare</span>
                   <span className="hidden rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-500 sm:inline">ADMIN</span>
+                  {user.role === 'superadmin' && (
+                    <button
+                      type="button"
+                      onClick={() => { window.location.hash = '#superadmin'; }}
+                      className="rounded-lg border border-[#c50337] bg-[#c50337] px-3 py-2 text-xs font-semibold text-white hover:bg-[#02060e]"
+                    >
+                      Superadmin console
+                    </button>
+                  )}
                 </span>
               </div>
 
               <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                <span className="hidden sm:grid h-8 w-8 place-items-center rounded-full border-2 border-[#800020] bg-rose-50 text-[10px] font-extrabold text-[#800020]" aria-label={adminName}>
+                <span className="hidden sm:grid h-8 w-8 place-items-center rounded-full border-2 border-[#c50337] bg-rose-50 text-[10px] font-extrabold text-[#c50337]" aria-label={adminName}>
                   {adminInitials || 'AD'}
                 </span>
               <div className="relative" ref={notificationPanelRef}>
                 <button
                   type="button"
-                  className="relative grid h-9 w-9 place-items-center rounded-full bg-slate-50 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#800020] cursor-pointer"
+                  className="relative grid h-9 w-9 place-items-center rounded-full bg-slate-50 text-slate-600 transition-colors hover:bg-rose-50 hover:text-[#c50337] cursor-pointer"
                   aria-label={`Notifications${unreadNotificationCount ? `, ${unreadNotificationCount} unread` : ''}`}
                   aria-haspopup="dialog"
                   aria-expanded={notificationsOpen}
@@ -1014,7 +1019,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                 >
                   <Bell className="h-4 w-4" />
                   {unreadNotificationCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#800020] px-1 text-[9px] font-bold text-white">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c50337] px-1 text-[9px] font-bold text-white">
                       {unreadNotificationCount}
                     </span>
                   )}
@@ -1038,7 +1043,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         <button
                           type="button"
                           onClick={() => setReadNotificationIds(new Set(adminNotifications.map((item) => item.id)))}
-                          className="text-[10px] font-semibold text-[#800020] hover:underline"
+                          className="text-[10px] font-semibold text-[#c50337] hover:underline"
                         >
                           Mark all read
                         </button>
@@ -1058,11 +1063,11 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                   isUnread ? 'bg-rose-50/40' : 'bg-white'
                                 }`}
                               >
-                                <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${item.urgent ? 'bg-rose-500' : isUnread ? 'bg-[#800020]' : 'bg-slate-300'}`} />
+                                <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${item.urgent ? 'bg-rose-500' : isUnread ? 'bg-[#c50337]' : 'bg-slate-300'}`} />
                                 <span className="min-w-0 flex-1">
                                   <span className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-semibold text-slate-800">{item.title}</span>
-                                    {isUnread && <span className="shrink-0 text-[9px] font-semibold text-[#800020]">NEW</span>}
+                                    {isUnread && <span className="shrink-0 text-[9px] font-semibold text-[#c50337]">NEW</span>}
                                   </span>
                                   <span className="mt-0.5 block truncate text-[10px] text-slate-500">{item.details}</span>
                                   <span className="mt-1 block text-[10px] text-slate-400">{item.status} · Open queue</span>
@@ -1092,7 +1097,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search ticket #, filer, desk..."
-                    className="w-full bg-white hover:bg-slate-50 focus:bg-white border border-slate-200/80 rounded-full pl-9 pr-3.5 py-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#800020]/20 transition-[border-color,box-shadow,background-color] placeholder:text-slate-400"
+                    className="w-full bg-white hover:bg-slate-50 focus:bg-white border border-slate-200/80 rounded-full pl-9 pr-3.5 py-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-[#c50337]/20 transition-[border-color,box-shadow,background-color] placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -1108,7 +1113,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                 onClick={() => setActiveNav(item.label)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer ${
                   activeNav === item.label
-                    ? 'bg-[#800020] text-white font-semibold'
+                    ? 'bg-[#c50337] text-white font-semibold'
                     : 'bg-white text-slate-600 border border-slate-200'
                 }`}
               >
@@ -1142,8 +1147,8 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div>
                       <div className="mb-2 flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#800020]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#800020]" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#c50337]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#c50337]" />
                           Live queue
                         </span>
                       </div>
@@ -1173,16 +1178,16 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         type="button"
                         onClick={() => setActiveTab(tab.label)}
                         className={`pb-3 text-xs sm:text-sm font-medium transition-[color,border-color] relative whitespace-nowrap cursor-pointer ${
-                          isActive ? 'text-[#800020] font-bold' : 'text-slate-500 hover:text-slate-800'
+                          isActive ? 'text-[#c50337] font-bold' : 'text-slate-500 hover:text-slate-800'
                         }`}
                       >
                         <span>{tab.label}</span> {typeof tab.count === 'number' && (
-                          <span className={`text-xs ml-1 px-1.5 py-0.5 rounded-full ${isActive ? 'bg-rose-100 text-[#800020]' : 'bg-slate-100 text-slate-500'}`}>
+                          <span className={`text-xs ml-1 px-1.5 py-0.5 rounded-full ${isActive ? 'bg-rose-100 text-[#c50337]' : 'bg-slate-100 text-slate-500'}`}>
                             {tab.count}
                           </span>
                         )}
                         {isActive && (
-                          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#800020] rounded-full" />
+                          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#c50337] rounded-full" />
                         )}
                       </button>
                     );
@@ -1205,7 +1210,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#800020]">
+                        <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#c50337]">
                           {cases.filter((caseItem) => !['Resolved', 'Rejected', 'Withdrawn', 'Closed'].includes(caseItem.status)).length} active
                         </span>
                         <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
@@ -1281,7 +1286,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                   openCaseDetails(item);
                                 }
                               }}
-                              className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:ring-offset-2 transition-[transform,box-shadow,border-color] rounded-2xl border ${
+                              className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337] focus-visible:ring-offset-2 transition-[transform,box-shadow,border-color] rounded-2xl border ${
                                 item.slaStatus === 'urgent'
                                   ? 'border-rose-200 bg-gradient-to-r from-rose-50/90 to-white shadow-sm'
                                   : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
@@ -1330,7 +1335,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                 </div>
                               </td>
                               <td className="px-3 py-3">
-                                <span className={`font-semibold ${item.slaStatus === 'urgent' ? 'text-slate-700' : 'text-[#800020]'}`}>
+                                <span className={`font-semibold ${item.slaStatus === 'urgent' ? 'text-slate-700' : 'text-[#c50337]'}`}>
                                   {item.assignedDesk}
                                 </span>
                               </td>
@@ -1347,7 +1352,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                 <button
                                   type="button"
                                   onClick={() => openCaseDetails(item)}
-                                  className="text-left font-semibold text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-[#800020] hover:decoration-[#800020]"
+                                  className="text-left font-semibold text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-[#c50337] hover:decoration-[#c50337]"
                                   aria-label={`View details for ${item.id}: ${item.type}`}
                                 >
                                   {item.type}
@@ -1378,7 +1383,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                     <button
                                       type="button"
                                       onClick={() => handleMessageFiler(item)}
-                                      className="w-full rounded-lg px-3 py-1.5 text-left text-xs text-[#800020] hover:bg-rose-50"
+                                      className="w-full rounded-lg px-3 py-1.5 text-left text-xs text-[#c50337] hover:bg-rose-50"
                                     >
                                       <span className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5" />Message</span>
                                     </button>
@@ -1465,7 +1470,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   </div>
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
                     <span className="text-[11px] font-semibold text-slate-400 uppercase">Resolved Cases</span>
-                    <p className="text-2xl font-extrabold text-[#800020] mt-1">{cases.filter((caseItem) => caseItem.status === 'Resolved').length}</p>
+                    <p className="text-2xl font-extrabold text-[#c50337] mt-1">{cases.filter((caseItem) => caseItem.status === 'Resolved').length}</p>
                     <span className="text-[10px] text-slate-500">Total in the complaint database</span>
                   </div>
                 </div>
@@ -1489,7 +1494,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                       onClick={() => handleOpenDepartmentCases(dept.name)}
                       data-scroll-reveal
                       data-interactive-card
-                      className="w-full bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-left shadow-2xs hover:border-[#800020]/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] transition-[transform,box-shadow,border-color]"
+                      className="w-full bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-left shadow-2xs hover:border-[#c50337]/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337] transition-[transform,box-shadow,border-color]"
                       aria-label={`View ${dept.active + dept.resolved} complaint${dept.active + dept.resolved === 1 ? '' : 's'} assigned to ${dept.name}`}
                     >
                       <div className="flex items-start justify-between">
@@ -1513,7 +1518,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         </div>
                         <div className="p-2 bg-slate-50 rounded-lg">
                           <span className="text-[10px] text-slate-400 uppercase font-semibold block">Total</span>
-                          <span className="font-bold text-[#800020] text-sm">{dept.active + dept.resolved}</span>
+                          <span className="font-bold text-[#c50337] text-sm">{dept.active + dept.resolved}</span>
                         </div>
                       </div>
 
@@ -1558,7 +1563,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                       {studentFilers.map((student) => (
                         <tr key={student.id} className="bg-white hover:bg-slate-50 border border-slate-100 rounded-xl">
                           <td className="py-3 px-3 font-semibold text-slate-800">{student.name}</td>
-                          <td className="py-3 px-3 font-mono font-bold text-[#800020]">{student.id}</td>
+                          <td className="py-3 px-3 font-mono font-bold text-[#c50337]">{student.id}</td>
                           <td className="py-3 px-3 text-slate-600">{student.college}</td>
                           <td className="py-3 px-3 text-slate-400 font-mono">{student.email}</td>
                           <td className="py-3 px-3">
@@ -1581,7 +1586,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                                 });
                                 setActiveNav('Direct Notices');
                               }}
-                              className="px-2.5 py-1 text-xs font-semibold text-[#800020] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="px-2.5 py-1 text-xs font-semibold text-[#c50337] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                             >
                               Send Notice
                             </button>
@@ -1631,7 +1636,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             <button
                               type="button"
                               onClick={() => setSelectedCor(student.cor_document)}
-                              className="text-xs font-bold text-[#800020] underline"
+                              className="text-xs font-bold text-[#c50337] underline"
                             >
                               View COR
                             </button>
@@ -1679,7 +1684,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   {/* Compose Form */}
                   <form onSubmit={handleSendNotice} className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
                     <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                      <Send className="w-4 h-4 text-[#800020]" />
+                      <Send className="w-4 h-4 text-[#c50337]" />
                       <span>Compose Official Notice</span>
                     </h3>
 
@@ -1690,7 +1695,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         value={noticeForm.recipient}
                         onChange={(e) => setNoticeForm({ ...noticeForm, recipient: e.target.value })}
                         placeholder="e.g. 2025-03461 or student@wmsu.edu.ph"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#800020]/20"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#c50337]/20"
                         required
                       />
                     </div>
@@ -1700,7 +1705,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                       <select
                         value={noticeForm.type}
                         onChange={(e) => setNoticeForm({ ...noticeForm, type: e.target.value })}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#800020]/20"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#c50337]/20"
                       >
                         <option value="Official Notice">Official Notice</option>
                         <option value="Resolution Summary">Resolution Summary</option>
@@ -1716,7 +1721,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         value={noticeForm.subject}
                         onChange={(e) => setNoticeForm({ ...noticeForm, subject: e.target.value })}
                         placeholder="e.g. Redressal Findings for Case Ticket"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#800020]/20"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#c50337]/20"
                         required
                       />
                     </div>
@@ -1728,14 +1733,14 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                         value={noticeForm.message}
                         onChange={(e) => setNoticeForm({ ...noticeForm, message: e.target.value })}
                         placeholder="Write official grievance notice details here..."
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#800020]/20"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#c50337]/20"
                         required
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-2.5 bg-[#800020] hover:bg-[#68001a] text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                      className="w-full py-2.5 bg-[#c50337] hover:bg-[#68001a] text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Dispatch Official Notice</span>
@@ -1855,7 +1860,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                     type="button"
                     onClick={handleSaveSettings}
                     disabled={settingsLoading || settingsSaving || Boolean(settingsError)}
-                    className="px-4 py-2 bg-[#800020] hover:bg-[#68001a] text-white font-semibold rounded-xl text-xs transition-colors cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60"
+                    className="px-4 py-2 bg-[#c50337] hover:bg-[#68001a] text-white font-semibold rounded-xl text-xs transition-colors cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {settingsSaving ? 'Saving…' : 'Save Configuration Changes'}
                   </button>
@@ -1881,7 +1886,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
           >
             <div className="mb-4 flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#800020]">Department complaints</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#c50337]">Department complaints</p>
                 <h2 id="department-cases-title" className="mt-1 text-xl font-bold text-slate-900">{selectedDepartment}</h2>
               </div>
               <button
@@ -1908,7 +1913,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                     className="flex w-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-rose-200 hover:bg-rose-50/50"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-bold text-[#800020]">{caseItem.grievanceId}</span>
+                      <span className="block truncate text-xs font-bold text-[#c50337]">{caseItem.grievanceId}</span>
                       <span className="mt-1 block truncate text-sm font-semibold text-slate-800">{caseItem.type}</span>
                       <span className="mt-1 block text-xs text-slate-500">{caseItem.filer} · {caseItem.category}</span>
                     </span>
@@ -1954,7 +1959,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   autoFocus
                   aria-label="Close complaint details"
                   onClick={() => setSelectedCase(null)}
-                  className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337]"
                 >
                   <span aria-hidden="true" className="text-lg leading-none">×</span>
                 </button>
@@ -1966,7 +1971,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                 <button
                   type="button"
                   onClick={() => setSelectedCase(null)}
-                  className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+                  className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337]"
                 >
                   <span aria-hidden="true">←</span>
                   <span>Grievance Queue</span>
@@ -2025,7 +2030,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                       <button
                         type="button"
                         onClick={() => handleUpdateComplaintStatus(selectedCase.id, 'In Progress')}
-                        className="rounded-full bg-[#800020] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#66001a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020] focus-visible:ring-offset-2"
+                        className="rounded-full bg-[#c50337] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#02060e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337] focus-visible:ring-offset-2"
                       >
                         Mark in progress
                       </button>
@@ -2044,27 +2049,15 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
 
                 <div className="mt-5 border-b border-slate-200 pb-4">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className={`inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-bold ${
-                      selectedCase.status === 'Resolved'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : selectedCase.status === 'Rejected'
-                          ? 'bg-rose-100 text-rose-800'
-                        : selectedCase.status === 'Need More Information'
-                          ? 'bg-violet-100 text-violet-800'
-                        : selectedCase.status === 'Withdrawn'
-                          ? 'bg-slate-100 text-slate-700'
-                        : selectedCase.status === 'Closed'
-                          ? 'bg-slate-100 text-slate-700'
-                          : selectedCase.status === 'In Progress'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-amber-100 text-amber-800'
-                    }`}>
+                    <span className={`inline-flex items-center rounded-full border px-3 py-1.5 text-[11px] font-bold ${selectedCaseActiveTone.badge}`}>
                       {selectedCase.status}
                     </span>
                     <span className="text-right text-[11px] text-slate-500">
                       {selectedCase.status === 'Withdrawn'
                         ? 'This complaint was withdrawn.'
-                        : 'Case progress'}
+                        : selectedCaseProgressIndex >= 0
+                          ? `Current stage: ${selectedCaseTimeline[selectedCaseProgressIndex]}`
+                          : 'Progress unavailable'}
                     </span>
                   </div>
 
@@ -2072,19 +2065,36 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                     {selectedCaseTimeline.map((step, index) => (
                       <span
                         key={step}
-                        className={`h-1.5 rounded-full transition-colors ${
-                          index <= selectedCaseProgressIndex ? 'bg-[#1f7af2]' : 'bg-slate-200'
-                        }`}
+                        aria-hidden="true"
+                        className={`rounded-full transition-all duration-300 ${getProgressStepClasses(step, index)}`}
+                        style={index <= selectedCaseProgressIndex
+                          ? { backgroundColor: PROGRESS_TONE_COLORS[getComplaintStepTone(step)] }
+                          : undefined}
                       />
                     ))}
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] text-slate-600 sm:grid-cols-4">
                     {selectedCaseTimeline.map((step, index) => (
-                      <span key={step} className="inline-flex min-w-0 items-center gap-1.5">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                          index <= selectedCaseProgressIndex ? 'bg-[#1f7af2]' : 'bg-slate-300'
-                        }`} />
+                      <span
+                        key={step}
+                        aria-current={index === selectedCaseProgressIndex ? 'step' : undefined}
+                        className={`inline-flex min-w-0 items-center gap-1.5 ${
+                          index > selectedCaseProgressIndex
+                            ? 'text-slate-500'
+                            : `${index === selectedCaseProgressIndex ? 'font-bold' : 'font-semibold'} ${PROGRESS_TONE_CLASSES[getComplaintStepTone(step)].label}`
+                        }`}
+                      >
+                        <span
+                          className={`h-3 w-3 shrink-0 rounded-full border-2 border-white shadow-sm ${
+                            index > selectedCaseProgressIndex
+                              ? 'bg-slate-300'
+                              : PROGRESS_TONE_CLASSES[getComplaintStepTone(step)].bar
+                          }`}
+                          style={index <= selectedCaseProgressIndex
+                            ? { backgroundColor: PROGRESS_TONE_COLORS[getComplaintStepTone(step)] }
+                            : undefined}
+                        />
                         <span className="truncate">{step}</span>
                       </span>
                     ))}
@@ -2119,7 +2129,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                           value={selectedCase.assignedReviewerId}
                           onChange={(event) => handleAssignReviewer(selectedCase, event.target.value)}
                           disabled={reviewersLoading || reviewerSaving}
-                          className="min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+                          className="min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337]"
                         >
                           <option value="">
                             {reviewersLoading ? 'Loading administrators…' : 'Choose administrator'}
@@ -2175,7 +2185,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   <div className="min-w-0">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-bold text-slate-900">Complaint description</h3>
-                      <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-[#800020]">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-[#c50337]">
                         {selectedCase.category || 'General concern'}
                       </span>
                     </div>
@@ -2198,9 +2208,9 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             href={selectedCase.attachment.data}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex w-full max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-rose-300 hover:bg-rose-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#800020]"
+                            className="flex w-full max-w-sm items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-rose-300 hover:bg-rose-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c50337]"
                           >
-                            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-rose-50 text-[#800020]">
+                            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-rose-50 text-[#c50337]">
                               <FileText className="h-5 w-5" />
                             </div>
                             <span className="min-w-0">
@@ -2263,7 +2273,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             maxLength={3000}
                             rows={3}
                             placeholder="Write an update or response about this complaint…"
-                            className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-[#800020] focus:outline-none focus:ring-2 focus:ring-[#800020]/15"
+                            className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-[#c50337] focus:outline-none focus:ring-2 focus:ring-[#c50337]/15"
                           />
                           <span className="mt-1 block text-right text-[10px] font-normal text-slate-500">{responseMessage.length}/3000</span>
                         </label>
@@ -2275,7 +2285,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             type="button"
                             disabled={activitySaving || !responseMessage.trim()}
                             onClick={handleSendComplaintResponse}
-                            className="rounded-lg bg-[#800020] px-3 py-2 text-xs font-semibold text-white hover:bg-[#66001a] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-lg bg-[#c50337] px-3 py-2 text-xs font-semibold text-white hover:bg-[#02060e] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {activitySaving ? 'Saving…' : 'Add response'}
                           </button>
@@ -2353,7 +2363,7 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                             maxLength={3000}
                             rows={3}
                             placeholder="Describe the action taken and outcome…"
-                            className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-[#800020] focus:outline-none focus:ring-2 focus:ring-[#800020]/15"
+                            className="mt-1 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 focus:border-[#c50337] focus:outline-none focus:ring-2 focus:ring-[#c50337]/15"
                           />
                           <span className="mt-1 block text-right text-[10px] font-normal text-slate-500">{resolutionNote.length}/3000</span>
                         </label>

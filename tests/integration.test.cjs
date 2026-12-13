@@ -16,10 +16,12 @@ const CSRF_HEADERS = { 'Content-Type': 'application/json', 'X-CSRF-Protection': 
 test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAMPUSCARE_RUN_INTEGRATION=1 (with a configured PostgreSQL database) to run' }, () => {
   const root = path.join(__dirname, '..');
   const runId = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-  const studentId = `2099-${runId.slice(0, 4)}`.slice(0, 20);
+  const studentId = `2099-${String((Date.now() + Math.floor(Math.random() * 100000)) % 100000).padStart(5, '0')}`;
   const adminUserId = `itadmin${runId.slice(0, 6)}`.slice(0, 20);
+  const superadminUserId = `itsuper${runId.slice(0, 6)}`.slice(0, 20);
   const studentEmail = `itstudent-${runId}@wmsu.edu.ph`;
   const adminEmail = `itadmin-${runId}@wmsu.edu.ph`;
+  const superadminEmail = `itsuper-${runId}@wmsu.edu.ph`;
   const fillerPrefix = `CMP-IT-${runId}-`;
   const port = 19100 + Math.floor(Math.random() * 800);
   const base = `http://127.0.0.1:${port}`;
@@ -28,6 +30,7 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
   let server;
   let studentCookie;
   let adminCookie;
+  let superadminCookie;
   let complaintId;
   let departmentId;
   let registeredStudentId;
@@ -70,6 +73,11 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
        VALUES ($1, $2, $3, $4, 'admin', TRUE, FALSE)`,
       [adminUserId, 'Integration Admin', adminEmail, await bcrypt.hash('AdminPass1', 12)],
     );
+    await db.query(
+      `INSERT INTO users (id, full_name, email, password_hash, role, is_active, must_change_password)
+       VALUES ($1, $2, $3, $4, 'superadmin', TRUE, FALSE)`,
+      [superadminUserId, 'Integration Superadmin', superadminEmail, await bcrypt.hash('SuperadminPass1', 12)],
+    );
     const department = await db.query(
       'INSERT INTO departments (name, email) VALUES ($1, $2) RETURNING id',
       [`Integration Department ${runId}`, `dept-${runId}@wmsu.edu.ph`],
@@ -100,14 +108,15 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
 
     studentCookie = await login(studentEmail, 'StudentPass1');
     adminCookie = await login(adminEmail, 'AdminPass1');
+    superadminCookie = await login(superadminEmail, 'SuperadminPass1');
   });
 
   test.after(async () => {
     if (server) server.kill();
     if (db) {
       await db.query('DELETE FROM complaints WHERE public_id LIKE $1', [`${fillerPrefix}%`]).catch(() => {});
-      await db.query('DELETE FROM complaints WHERE user_id IN ($1, $2, $3)', [studentId, adminUserId, registeredStudentId || '']).catch(() => {});
-      await db.query('DELETE FROM users WHERE id IN ($1, $2, $3)', [studentId, adminUserId, registeredStudentId || '']).catch(() => {});
+      await db.query('DELETE FROM complaints WHERE user_id IN ($1, $2, $3, $4)', [studentId, adminUserId, superadminUserId, registeredStudentId || '']).catch(() => {});
+      await db.query('DELETE FROM users WHERE id IN ($1, $2, $3, $4)', [studentId, adminUserId, superadminUserId, registeredStudentId || '']).catch(() => {});
       if (departmentId) {
         await db.query('DELETE FROM departments WHERE id = $1', [departmentId]).catch(() => {});
       }
@@ -198,13 +207,27 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     const registered = await api('POST', '/api/auth/register', null, {
       id: registeredStudentId,
       first_name: 'Dept',
+      middle_name: 'Marie',
       last_name: 'Tester',
       email: `dept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: departmentId,
     });
     assert.equal(registered.status, 201, registered.text.slice(0, 200));
     assert.equal(registered.json.user.department_id, departmentId);
+    assert.equal(registered.json.user.full_name, 'Dept Marie Tester');
+
+    const mismatchedPasswords = await api('POST', '/api/auth/register', null, {
+      id: `2099-${numericBase + 2}`,
+      first_name: 'Password',
+      last_name: 'Mismatch',
+      email: `mismatch-${runId}@wmsu.edu.ph`,
+      password: 'StudentPass1',
+      confirm_password: 'DifferentPass1',
+    });
+    assert.equal(mismatchedPasswords.status, 400);
+    assert.match(mismatchedPasswords.json.message, /passwords do not match/i);
 
     const bogus = await api('POST', '/api/auth/register', null, {
       id: `2099-${numericBase + 1}`,
@@ -212,6 +235,7 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
       last_name: 'Dept',
       email: `baddept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: 999999,
     });
     assert.equal(bogus.status, 400, bogus.text.slice(0, 200));
@@ -260,5 +284,48 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     assert.equal(malformed.status, 400);
     const body = await malformed.json();
     assert.equal(body.message, 'The request body is not valid JSON.');
+  });
+
+  test('superadmin can issue a student one-time password and student must change it', async () => {
+    const searchPath = `/api/auth/students?search=${encodeURIComponent(studentId)}`;
+    const studentDenied = await api('GET', searchPath, studentCookie);
+    assert.equal(studentDenied.status, 403);
+    const adminDenied = await api('GET', searchPath, adminCookie);
+    assert.equal(adminDenied.status, 403);
+
+    const invalidSearch = await api('GET', '/api/auth/students?search=a', superadminCookie);
+    assert.equal(invalidSearch.status, 400);
+
+    const search = await api('GET', searchPath, superadminCookie);
+    assert.equal(search.status, 200, search.text.slice(0, 200));
+    assert.equal(search.json.students.length, 1);
+    assert.equal(search.json.students[0].id, studentId);
+    assert.equal('password_hash' in search.json.students[0], false);
+
+    const reset = await api(
+      'POST',
+      `/api/auth/students/${encodeURIComponent(studentId)}/reset-password`,
+      superadminCookie,
+    );
+    assert.equal(reset.status, 200, reset.text.slice(0, 200));
+    assert.match(reset.json.temporaryPassword, /^[A-Za-z0-9_-]{20,}$/);
+    assert.equal(reset.json.student.id, studentId);
+
+    const oldSession = await api('GET', '/api/auth/session', studentCookie);
+    assert.equal(oldSession.status, 401, 'reset should revoke the student’s existing session');
+
+    const temporaryCookie = await login(studentId, reset.json.temporaryPassword);
+    const blockedUntilChanged = await api('GET', '/api/complaints', temporaryCookie);
+    assert.equal(blockedUntilChanged.status, 403);
+    assert.equal(blockedUntilChanged.json.code, 'PASSWORD_CHANGE_REQUIRED');
+
+    const changed = await api('POST', '/api/auth/password/change', temporaryCookie, {
+      currentPassword: reset.json.temporaryPassword,
+      newPassword: 'StudentNewPass2',
+    });
+    assert.equal(changed.status, 200, changed.text.slice(0, 200));
+    const session = await api('GET', '/api/auth/session', temporaryCookie);
+    assert.equal(session.status, 200);
+    assert.equal(session.json.user.mustChangePassword, false);
   });
 });

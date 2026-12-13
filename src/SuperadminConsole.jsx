@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  GraduationCap,
   History,
   LayoutDashboard,
   LogOut,
@@ -9,13 +10,14 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest } from './apiClient.js';
-import campusCareLogo from './assets/campuscare-logo.png';
+import campusCareLogo from './assets/campuscare-logo-transparent.png';
 import LogoutConfirmation from './LogoutConfirmation.jsx';
 
 const emptyForm = { id: '', fullName: '', email: '' };
 const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Admin Accounts', icon: Users },
+  { label: 'Student Access', icon: GraduationCap },
   { label: 'Portal Settings', icon: Settings },
   { label: 'Audit Log', icon: History },
 ];
@@ -25,6 +27,9 @@ const auditActionLabels = {
   admin_account_deactivated: 'deactivated an admin account',
   admin_account_reactivated: 'reactivated an admin account',
   admin_account_password_reset: 'reset the password for an admin account',
+  student_account_password_reset: 'reset the password for a student account',
+  admin_account_promoted: 'promoted an admin account to superadmin',
+  superadmin_account_demoted: 'demoted a superadmin account to admin',
   superadmin_account_bootstrapped: 'bootstrapped the superadmin account',
   portal_settings_updated: 'updated portal settings',
 };
@@ -36,6 +41,9 @@ export default function SuperadminConsole({ user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   const [accounts, setAccounts] = useState([]);
+  const [studentAccounts, setStudentAccounts] = useState([]);
+  const [studentQuery, setStudentQuery] = useState('');
+  const [searchedStudentQuery, setSearchedStudentQuery] = useState('');
   const [events, setEvents] = useState([]);
   const [overview, setOverview] = useState(null);
   const [settings, setSettings] = useState({
@@ -53,6 +61,8 @@ export default function SuperadminConsole({ user, onLogout }) {
   const [statusSaving, setStatusSaving] = useState({});
   const [passwordResetting, setPasswordResetting] = useState({});
   const [temporaryCredential, setTemporaryCredential] = useState(null);
+  const [studentSearching, setStudentSearching] = useState(false);
+  const [studentSearchError, setStudentSearchError] = useState('');
 
   const fetchData = useCallback(async () => {
     const [accountResult, auditResult, overviewResult, settingsResult] = await Promise.all([
@@ -124,6 +134,7 @@ export default function SuperadminConsole({ user, onLogout }) {
         accountId: result.account.id,
         fullName: result.account.full_name,
         password: result.temporaryPassword,
+        accountType: 'admin',
       });
       setForm(emptyForm);
       await loadData();
@@ -156,6 +167,24 @@ export default function SuperadminConsole({ user, onLogout }) {
     }
   };
 
+  const handleAccountRole = async (account) => {
+    const role = account.role === 'admin' ? 'superadmin' : 'admin';
+    const action = role === 'superadmin' ? 'Promote' : 'Demote';
+    if (!window.confirm(`${action} ${account.full_name} ${role === 'superadmin' ? 'to superadmin' : 'to admin'}? Their active sessions will end.`)) return;
+    setStatusSaving((current) => ({ ...current, [account.id]: true }));
+    setSaveError('');
+    try {
+      await apiRequest(`/api/auth/accounts/${encodeURIComponent(account.id)}/role`, {
+        method: 'PATCH', body: JSON.stringify({ role }),
+      });
+      await loadData();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to update the account role.');
+    } finally {
+      setStatusSaving((current) => ({ ...current, [account.id]: false }));
+    }
+  };
+
   const handleResetPassword = async (account) => {
     if (!window.confirm(
       `Reset ${account.full_name}'s password? This will end their active sessions and require a password change at next sign-in.`,
@@ -173,12 +202,64 @@ export default function SuperadminConsole({ user, onLogout }) {
         accountId: account.id,
         fullName: account.full_name,
         password: result.temporaryPassword,
+        accountType: 'admin',
       });
       await loadData();
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Unable to reset the admin password.');
     } finally {
       setPasswordResetting((current) => ({ ...current, [account.id]: false }));
+    }
+  };
+
+  const handleStudentSearch = async (event) => {
+    event.preventDefault();
+    const query = studentQuery.trim();
+    setStudentSearchError('');
+    setStudentAccounts([]);
+    setTemporaryCredential(null);
+    if (query.length < 2 || query.length > 100) {
+      setSearchedStudentQuery('');
+      setStudentSearchError('Search with 2 to 100 characters.');
+      return;
+    }
+
+    setSearchedStudentQuery(query);
+    setStudentSearching(true);
+    try {
+      const result = await apiRequest(`/api/auth/students?search=${encodeURIComponent(query)}`);
+      setStudentAccounts(result.students);
+    } catch (error) {
+      setStudentSearchError(error instanceof Error ? error.message : 'Unable to search student accounts.');
+    } finally {
+      setStudentSearching(false);
+    }
+  };
+
+  const handleResetStudentPassword = async (student) => {
+    if (!window.confirm(
+      `Reset ${student.full_name}'s password? This will end their active sessions and require a password change at next sign-in.`,
+    )) return;
+
+    setPasswordResetting((current) => ({ ...current, [student.id]: true }));
+    setStudentSearchError('');
+    setTemporaryCredential(null);
+    try {
+      const result = await apiRequest(
+        `/api/auth/students/${encodeURIComponent(student.id)}/reset-password`,
+        { method: 'POST' },
+      );
+      setTemporaryCredential({
+        accountId: student.id,
+        fullName: student.full_name,
+        password: result.temporaryPassword,
+        accountType: 'student',
+      });
+      await loadData();
+    } catch (error) {
+      setStudentSearchError(error instanceof Error ? error.message : 'Unable to reset the student password.');
+    } finally {
+      setPasswordResetting((current) => ({ ...current, [student.id]: false }));
     }
   };
 
@@ -213,7 +294,7 @@ export default function SuperadminConsole({ user, onLogout }) {
   const showSidebarLabels = sidebarExpanded || menuOpen;
 
   return (
-    <div className="app-viewport-shell flex bg-slate-100 p-2 font-sans text-slate-700 sm:p-4">
+    <div className="superadmin-dashboard app-viewport-shell flex bg-slate-100 p-2 text-slate-700 sm:p-4">
       <div className="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
         {menuOpen && (
           <button
@@ -318,6 +399,13 @@ export default function SuperadminConsole({ user, onLogout }) {
                 </span>
               </div>
               <div className="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => { window.location.hash = '#admin'; }}
+                  className="rounded-lg border border-[#c50337] bg-[#c50337] px-3 py-2 text-xs font-semibold text-white hover:bg-[#02060e]"
+                >
+                  Admin casework
+                </button>
                 <span className="hidden max-w-48 truncate text-xs font-medium text-slate-600 sm:inline">
                   {user.fullName || user.universityEmail}
                 </span>
@@ -432,7 +520,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                 <button
                   type="submit"
                   disabled={isLoading || settingsSaving || Boolean(loadError)}
-                  className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-[#c50337] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#02060e] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {settingsSaving ? 'Saving…' : 'Save settings'}
                 </button>
@@ -448,7 +536,7 @@ export default function SuperadminConsole({ user, onLogout }) {
             <header className="space-y-2 border-b border-slate-200 pb-5">
               <h2 id="superadmin-accounts-title" className="text-lg font-semibold text-slate-900">Administrator access</h2>
               <p className="max-w-3xl text-sm leading-6 text-slate-600">
-                Create, reset, and deactivate admin accounts. New or reset passwords are temporary and must be changed at next sign-in.
+                  Create and manage admin and superadmin access. New or reset passwords are temporary and must be changed at next sign-in. Multiple superadmins are supported.
               </p>
             </header>
             <section className="space-y-4">
@@ -504,15 +592,17 @@ export default function SuperadminConsole({ user, onLogout }) {
             </section>
           </section>
 
-          {temporaryCredential && activeNav === 'Admin Accounts' && (
-            <aside className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4" aria-labelledby="admin-temp-password-title">
+          {temporaryCredential
+            && temporaryCredential.accountType === (activeNav === 'Student Access' ? 'student' : 'admin')
+            && ['Admin Accounts', 'Student Access'].includes(activeNav) && (
+            <aside className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-4" aria-labelledby="superadmin-temp-password-title">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 id="admin-temp-password-title" className="text-sm font-semibold text-slate-900">
+                  <h3 id="superadmin-temp-password-title" className="text-sm font-semibold text-slate-900">
                     One-time password for {temporaryCredential.fullName} ({temporaryCredential.accountId})
                   </h3>
                   <p className="mt-1 text-xs leading-5 text-slate-600">
-                    This password is shown only here. Share it through a secure channel; the admin must change it at next sign-in.
+                    This password is shown only here. Share it through a secure channel; the {temporaryCredential.accountType} must change it at next sign-in.
                   </p>
                 </div>
                 <button
@@ -529,7 +619,7 @@ export default function SuperadminConsole({ user, onLogout }) {
             </aside>
           )}
 
-          {['Admin Accounts', 'Audit Log'].includes(activeNav) && (isLoading ? (
+          {['Admin Accounts', 'Student Access', 'Audit Log'].includes(activeNav) && (isLoading ? (
             <p role="status" className="py-6 text-sm text-slate-600">Loading superadmin data…</p>
           ) : loadError ? (
             <div className="space-y-3">
@@ -544,7 +634,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                 <section className="space-y-4">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900">Administrator accounts</h3>
+                    <h3 className="text-base font-semibold text-slate-900">Platform accounts</h3>
                     <p className="mt-1 text-sm text-slate-600">Deactivation revokes active sessions and blocks future sign-ins.</p>
                   </div>
                   <button type="button" onClick={loadData} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800">
@@ -552,7 +642,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                   </button>
                 </div>
                 {accounts.length === 0 ? (
-                  <p className="py-6 text-sm text-slate-600">No admin accounts have been created yet.</p>
+                  <p className="py-6 text-sm text-slate-600">No platform accounts have been created yet.</p>
                 ) : (
                   <div className="overflow-x-auto border-y border-slate-200">
                     <table className="w-full min-w-[760px] border-collapse text-left text-sm">
@@ -572,20 +662,28 @@ export default function SuperadminConsole({ user, onLogout }) {
                             </td>
                             <td className="px-3 py-4">
                               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800">
-                                {account.is_active ? 'Active' : 'Deactivated'}
+                                {account.role === 'superadmin' ? 'Superadmin' : 'Admin'} · {account.is_active ? 'Active' : 'Deactivated'}
                               </span>
                             </td>
                             <td className="px-3 py-4 text-right">
                               <div className="flex justify-end gap-2">
-                                <button
+                                {account.role === 'admin' && <button
                                   type="button"
                                   onClick={() => handleResetPassword(account)}
                                   disabled={Boolean(passwordResetting[account.id]) || Boolean(statusSaving[account.id])}
                                   className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                   {passwordResetting[account.id] ? 'Resetting…' : 'Reset password'}
-                                </button>
+                                </button>}
                                 <button
+                                  type="button"
+                                  onClick={() => handleAccountRole(account)}
+                                  disabled={Boolean(statusSaving[account.id]) || Boolean(passwordResetting[account.id])}
+                                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                  {statusSaving[account.id] ? 'Updating…' : account.role === 'admin' ? 'Promote' : 'Demote'}
+                                </button>
+                                {account.role === 'admin' && <button
                                   type="button"
                                   onClick={() => handleAccountStatus(account)}
                                   disabled={Boolean(statusSaving[account.id]) || Boolean(passwordResetting[account.id])}
@@ -594,7 +692,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                                   {statusSaving[account.id]
                                     ? 'Updating…'
                                     : account.is_active ? 'Deactivate' : 'Reactivate'}
-                                </button>
+                                </button>}
                               </div>
                             </td>
                           </tr>
@@ -606,11 +704,88 @@ export default function SuperadminConsole({ user, onLogout }) {
                 </section>
               )}
 
+              {activeNav === 'Student Access' && (
+                <section id="superadmin-student-access-section" className="space-y-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900">Student password recovery</h3>
+                    <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+                      Search by student ID, name, or WMSU email. Resetting a password signs the student out of all devices and requires a new password at their next sign-in.
+                    </p>
+                  </div>
+                  <form onSubmit={handleStudentSearch} className="flex flex-col gap-3 sm:flex-row">
+                    <label className="sr-only" htmlFor="superadmin-student-search">Student ID, name, or WMSU email</label>
+                    <input
+                      id="superadmin-student-search"
+                      type="search"
+                      value={studentQuery}
+                      onChange={(event) => setStudentQuery(event.target.value)}
+                      maxLength={100}
+                      autoComplete="off"
+                      placeholder="Student ID, name, or WMSU email"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    />
+                    <button
+                      type="submit"
+                      disabled={studentSearching || isLoading}
+                      className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {studentSearching ? 'Searching…' : 'Search students'}
+                    </button>
+                  </form>
+                  {studentSearchError && <p role="alert" className="text-sm font-medium text-rose-800">{studentSearchError}</p>}
+                  {studentSearching && <p role="status" className="text-sm text-slate-600">Searching student accounts…</p>}
+                  {!studentSearching && searchedStudentQuery && studentAccounts.length === 0 && !studentSearchError && (
+                    <p className="py-4 text-sm text-slate-600">No students matched “{searchedStudentQuery}”.</p>
+                  )}
+                  {studentAccounts.length > 0 && (
+                    <>
+                      <p className="text-xs text-slate-500">Showing up to 25 matches. Narrow your search if the student is not listed.</p>
+                      <div className="overflow-x-auto border-y border-slate-200">
+                        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                          <thead>
+                            <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-600">
+                              <th scope="col" className="px-3 py-3 font-semibold">Student</th>
+                              <th scope="col" className="px-3 py-3 font-semibold">Status</th>
+                              <th scope="col" className="px-3 py-3 text-right font-semibold">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {studentAccounts.map((student) => (
+                              <tr key={student.id} className="border-b border-slate-100 last:border-0">
+                                <td className="px-3 py-4">
+                                  <span className="block font-semibold text-slate-900">{student.full_name}</span>
+                                  <span className="mt-1 block text-xs text-slate-600">{student.id} · {student.email}</span>
+                                </td>
+                                <td className="px-3 py-4">
+                                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800">
+                                    {student.is_active ? 'Active' : 'Deactivated'}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-4 text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleResetStudentPassword(student)}
+                                    disabled={!student.is_active || Boolean(passwordResetting[student.id])}
+                                    className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                  >
+                                    {passwordResetting[student.id] ? 'Resetting…' : 'Issue one-time password'}
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
+
               {activeNav === 'Audit Log' && (
                 <section id="superadmin-audit-section" className="space-y-4">
                 <div>
                   <h3 className="text-base font-semibold text-slate-900">Audit log</h3>
-                  <p className="mt-1 text-sm text-slate-600">Recent account and portal-settings changes.</p>
+                  <p className="mt-1 text-sm text-slate-600">Recent account, student access, and portal-settings changes.</p>
                 </div>
                 {events.length === 0 ? (
                   <p className="py-4 text-sm text-slate-600">No platform changes have been recorded.</p>
@@ -621,7 +796,7 @@ export default function SuperadminConsole({ user, onLogout }) {
                         <span className="text-slate-800">
                           <strong>{event.actor_name || event.actor_user_id || 'System'}</strong>
                           {' '}{auditActionLabels[event.action] || event.action}
-                          {['admin_account', 'superadmin_account'].includes(event.target_type) && (
+                          {['admin_account', 'superadmin_account', 'student_account'].includes(event.target_type) && (
                             <> <strong>{event.target_name || event.target_id || 'deleted account'}</strong></>
                           )}
                         </span>

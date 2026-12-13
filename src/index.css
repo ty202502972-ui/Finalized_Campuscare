@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:is([class~="text-[9px]"], [class~="text-[10px]"], [class~="text-[11px]"]) {
+  font-size: 0.75rem;
+}
+
 :root {
   font-family: Inter, 'Segoe UI', sans-serif;
   line-height: 1.5;
@@ -7,9 +11,9 @@
   color: #0f172a;
   background: #ffffff;
   color-scheme: light;
-  --campuscare-crimson: #800020;
-  --campuscare-crimson-dark: #66001a;
-  --campuscare-crimson-soft: #fff1f3;
+  --campuscare-crimson: #c50337;
+  --campuscare-crimson-dark: #02060e;
+  --campuscare-crimson-soft: #fbe9ed;
   --campuscare-ink: #171923;
   --campuscare-muted: #647084;
   --campuscare-surface: #ffffff;
@@ -65,8 +69,8 @@ img {
 }
 
 ::selection {
-  background: #f8dce2;
-  color: #4c0013;
+  background: #f1aabd;
+  color: #02060e;
 }
 
 :focus-visible {
@@ -114,7 +118,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   border-color: var(--campuscare-crimson);
-  box-shadow: 0 0 0 3px rgb(128 0 32 / 12%);
+  box-shadow: 0 0 0 3px rgb(197 3 55 / 12%);
 }
 
 article,
@@ -264,100 +268,12 @@ article:hover,
   line-height: 1.7;
 }
 
-.campus-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(9rem, 14vw, 13rem);
-  gap: clamp(0.65rem, 1.4vw, 1rem);
-}
-
-.campus-photo-tile {
+.campus-photo-gallery {
   position: relative;
-  isolation: isolate;
-  min-width: 0;
+  height: 600px;
   overflow: hidden;
   border-radius: 1.25rem;
-  background: #e2e8f0;
-  box-shadow: 0 14px 34px rgb(36 24 30 / 11%);
-  clip-path: inset(0 round 1.25rem);
-  transition:
-    clip-path 760ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 300ms ease;
-}
-
-.campus-photo--feature {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-
-.campus-photo--community {
-  grid-column: span 2;
-}
-
-.campus-photo--detail {
-  grid-column: span 1;
-}
-
-.campus-photo--wide {
-  grid-column: span 2;
-}
-
-.campus-photo-tile::after {
-  position: absolute;
-  z-index: 1;
-  inset: 30% 0 0;
-  background: linear-gradient(180deg, transparent 0%, rgb(12 17 26 / 72%) 100%);
-  content: '';
-  pointer-events: none;
-}
-
-.campus-photo-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.04);
-  transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.campus-photo-tile figcaption {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 1rem 1.1rem;
-  color: #fff;
-  font-size: clamp(0.72rem, 1vw, 0.88rem);
-  font-weight: 650;
-  line-height: 1.35;
-  text-shadow: 0 1px 5px rgb(0 0 0 / 28%);
-}
-
-.has-scroll-reveal [data-scroll-reveal]:not(.is-visible) .campus-photo-tile {
-  clip-path: inset(0 0 100% 0 round 1.25rem);
-}
-
-.has-scroll-reveal [data-scroll-reveal]:not(.is-visible) .campus-photo-tile img {
-  transform: scale(1.12);
-}
-
-.has-scroll-reveal [data-scroll-reveal].is-visible .campus-photo-tile {
-  clip-path: inset(0 round 1.25rem);
-  transition-delay: var(--campus-photo-delay, 0ms);
-}
-
-.has-scroll-reveal [data-scroll-reveal].is-visible .campus-photo-tile img {
-  transform: scale(1.04);
-  transition-delay: var(--campus-photo-delay, 0ms);
-}
-
-.campus-photo-tile:hover {
-  box-shadow: 0 18px 42px rgb(36 24 30 / 17%);
-}
-
-.campus-photo-tile:hover img {
-  transform: scale(1.07);
-  transition-delay: 0ms;
+  background: #0b0302;
 }
 
 .campus-video-section {
@@ -411,7 +327,7 @@ article:hover,
   font-size: 0.8rem;
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: rgb(128 0 32 / 35%);
+  text-decoration-color: rgb(197 3 55 / 35%);
   text-underline-offset: 0.2em;
   transition: color 200ms ease, text-decoration-color 200ms ease;
 }
@@ -439,6 +355,25 @@ article:hover,
   color: var(--campuscare-crimson);
 }
 
+.landing-theme-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 2.35rem;
+  height: 2.35rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 8%);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.landing-theme-toggle:hover {
+  background-color: rgb(255 255 255 / 16%);
+}
+
 .landing-header > button:last-child {
   transition:
     transform 250ms ease,
@@ -448,7 +383,153 @@ article:hover,
 
 .landing-header > button:last-child:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgb(128 0 32 / 20%);
+  box-shadow: 0 8px 20px rgb(197 3 55 / 20%);
+}
+
+.campuscare-landing {
+  background-color: #02060e;
+  color: #f8fafc;
+}
+
+.landing-background-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #02060e;
+}
+
+.landing-side-rays {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.landing-background-justice {
+  position: absolute;
+  top: 12%;
+  z-index: 1;
+  width: clamp(26rem, 49vw, 49rem);
+  height: clamp(20rem, 56vh, 34rem);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.68;
+  filter: saturate(0.86) brightness(0.96);
+  mix-blend-mode: screen;
+}
+
+.landing-background-justice--lady {
+  right: 25%;
+  background-position: right center;
+  background-image: url('./assets/lady-justice-cutout.png');
+  opacity: 0.7;
+  filter:
+    saturate(0.95)
+    brightness(1.04);
+  mask-image: linear-gradient(270deg, #000 0 58%, rgb(0 0 0 / 80%) 72%, transparent 100%);
+}
+
+.campuscare-landing .landing-header,
+.campuscare-landing .landing-header.is-scrolled {
+  border-color: rgb(255 255 255 / 12%);
+  background-color: rgb(2 6 14 / 88%);
+  box-shadow: none;
+}
+
+.campuscare-landing .landing-header > a > span:first-child {
+  border-color: rgb(255 255 255 / 24%);
+  background-color: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.campuscare-landing .landing-header > a > span:first-child img {
+  filter: brightness(0) invert(1);
+}
+
+.campuscare-landing .landing-header > a > span:last-child > span:first-child,
+.campuscare-landing h1,
+.campuscare-landing h2,
+.campuscare-landing h3,
+.campuscare-landing .landing-nav-link {
+  color: #f8fafc;
+}
+
+.campuscare-landing .landing-nav-link:hover,
+.campuscare-landing .landing-nav-link:focus-visible {
+  color: #ff6b8f;
+}
+
+.campuscare-landing p,
+.campuscare-landing footer {
+  color: #b6bdc9;
+}
+
+.campuscare-landing article,
+.campuscare-landing aside,
+.campuscare-landing #contact > div > div,
+.campuscare-landing main > section[class*="rounded-3xl"],
+.campuscare-landing #community > div.rounded-2xl,
+.campuscare-landing #faq > div > div.rounded-2xl {
+  border-color: rgb(255 255 255 / 12%);
+  background-color: rgb(12 15 24 / 92%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 24%);
+}
+
+.campuscare-landing article span[class*="bg-slate-100"] {
+  background-color: rgb(255 255 255 / 8%);
+  color: #f1f5f9;
+}
+
+.campuscare-landing article [class*="border-t"],
+.campuscare-landing #faq > div > details {
+  border-color: rgb(255 255 255 / 12%);
+}
+
+.campuscare-landing #faq summary,
+.campuscare-landing #contact label {
+  color: #f1f5f9;
+}
+
+.campuscare-landing #contact input,
+.campuscare-landing #contact textarea {
+  border-color: rgb(255 255 255 / 16%);
+  background-color: #080b13;
+  color: #f8fafc;
+}
+
+.campuscare-landing #contact input::placeholder,
+.campuscare-landing #contact textarea::placeholder {
+  color: #8d96a6;
+}
+
+.campuscare-landing #contact input:focus,
+.campuscare-landing #contact textarea:focus {
+  background-color: #0c0f18;
+}
+
+.campuscare-landing footer {
+  border-color: rgb(255 255 255 / 14%);
+}
+
+.campuscare-landing footer a,
+.campuscare-landing .campus-photo-heading h2 {
+  color: #f8fafc;
+}
+
+.campuscare-landing .landing-menu-toggle {
+  border-color: rgb(255 255 255 / 16%);
+  background-color: #0c0f18;
+  color: #f8fafc;
+}
+
+.campuscare-landing .landing-nav-link:hover {
+  background-color: rgb(197 3 55 / 16%);
+}
+
+.campuscare-landing .landing-header > button:last-child:hover {
+  box-shadow: 0 6px 16px rgb(197 3 55 / 14%);
 }
 
 .register-form input,
@@ -467,7 +548,7 @@ article:hover,
   border-color: var(--campuscare-crimson);
   background: #fff;
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(128 0 32 / 12%);
+  box-shadow: 0 0 0 3px rgb(197 3 55 / 12%);
 }
 
 .register-form input[type="password"],
@@ -553,6 +634,17 @@ article:hover,
 }
 
 @media (max-width: 767px) {
+  .landing-background-justice {
+    top: 18%;
+    width: clamp(12rem, 58vw, 23rem);
+    height: clamp(12rem, 36vh, 20rem);
+  }
+
+  .landing-background-justice--lady {
+    right: 25%;
+    opacity: 0.54;
+  }
+
   .landing-header {
     border-radius: 1.25rem;
   }
@@ -563,22 +655,9 @@ article:hover,
     gap: 0.75rem;
   }
 
-  .campus-photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: clamp(9rem, 36vw, 13rem);
-  }
-
-  .campus-photo--feature {
-    grid-column: span 2;
-    grid-row: span 1;
-  }
-
-  .campus-photo--community {
-    grid-column: span 2;
-  }
-
-  .campus-photo--wide {
-    grid-column: span 1;
+  .campus-photo-gallery {
+    height: min(440px, 70vh);
+    min-height: 340px;
   }
 
   .landing-nav-links {
@@ -591,9 +670,9 @@ article:hover,
     align-items: stretch;
     gap: 0.1rem;
     padding: 0.5rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgb(255 255 255 / 12%);
     border-radius: 1.1rem;
-    background: #fff;
+    background: #0c0f18;
     box-shadow: 0 18px 38px rgb(15 23 42 / 14%);
     opacity: 0;
     visibility: hidden;
@@ -620,7 +699,7 @@ article:hover,
   }
 
   .landing-nav-link:hover {
-    background: #fff7f8;
+    background: rgb(197 3 55 / 16%);
   }
 
   .landing-nav-link::after {
@@ -837,4 +916,17 @@ article:hover,
   [role="button"]:not([aria-disabled="true"]):active {
     transform: none;
   }
+}
+
+.login-page .login-hero-statue {
+  opacity: 0.86;
+  filter: saturate(0.9) brightness(1.02);
+}
+
+.login-page .login-hero-panel {
+  background-color: #0b0302;
+}
+
+.login-page .login-hero-overlay {
+  background: linear-gradient(0deg, rgb(11 3 2 / 48%) 0%, rgb(11 3 2 / 20%) 58%, rgb(11 3 2 / 8%) 100%);
 }

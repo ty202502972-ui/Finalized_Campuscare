@@ -9,3 +9,5 @@ dist-ssr/
 qa-report/
 *.dump
 campuscare-backup*
+.vercel
+.env.local

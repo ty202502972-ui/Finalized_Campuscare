@@ -182,6 +182,16 @@ article:hover,
   box-shadow: 0 14px 34px rgb(36 24 30 / 9%);
 }
 
+.campuscare-landing .landing-community-card,
+.campuscare-landing .landing-community-card:hover,
+.campuscare-landing .landing-community-card.is-visible,
+.campuscare-landing .landing-community-card.is-visible:hover {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .landing-header {
   position: sticky;
   isolation: isolate;
@@ -406,29 +416,47 @@ article:hover,
   z-index: 0;
 }
 
-.landing-background-justice {
-  position: absolute;
-  top: 12%;
-  z-index: 1;
-  width: clamp(26rem, 49vw, 49rem);
-  height: clamp(20rem, 56vh, 34rem);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  opacity: 0.68;
-  filter: saturate(0.86) brightness(0.96);
-  mix-blend-mode: screen;
+.landing-hero {
+  display: grid;
+  min-height: min(76vh, 42rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding: 2rem 0 4rem;
 }
 
-.landing-background-justice--lady {
-  right: 25%;
-  background-position: right center;
-  background-image: url('./assets/lady-justice-cutout.png');
-  opacity: 0.7;
-  filter:
-    saturate(0.95)
-    brightness(1.04);
-  mask-image: linear-gradient(270deg, #000 0 58%, rgb(0 0 0 / 80%) 72%, transparent 100%);
+.landing-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+}
+
+.landing-hero-copy .masked-heading {
+  text-align: left;
+}
+
+.landing-hero-description {
+  margin-left: 0;
+}
+
+.landing-hero-actions {
+  justify-content: flex-start;
+}
+
+.landing-hero-visual {
+  display: grid;
+  min-width: 0;
+  min-height: clamp(20rem, 56vh, 34rem);
+  place-items: center;
+}
+
+.landing-hero-visual img {
+  display: block;
+  width: 100%;
+  max-height: 34rem;
+  object-fit: contain;
+  object-position: center;
+  filter: saturate(0.95) brightness(1.04);
 }
 
 .campuscare-landing .landing-header,
@@ -643,15 +671,38 @@ article:hover,
 }
 
 @media (max-width: 767px) {
-  .landing-background-justice {
-    top: 18%;
-    width: clamp(12rem, 58vw, 23rem);
-    height: clamp(12rem, 36vh, 20rem);
+  .landing-hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 3rem 0 1.5rem;
   }
 
-  .landing-background-justice--lady {
-    right: 25%;
-    opacity: 0.54;
+  .landing-hero-copy {
+    max-width: 38rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .landing-hero-copy .masked-heading {
+    text-align: center !important;
+  }
+
+  .landing-hero-description {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .landing-hero-actions {
+    justify-content: center;
+  }
+
+  .landing-hero-visual {
+    min-height: clamp(14rem, 58vw, 20rem);
+  }
+
+  .landing-hero-visual img {
+    max-height: 20rem;
   }
 
   .landing-header {
@@ -674,6 +725,7 @@ article:hover,
     top: calc(100% + 0.6rem);
     right: 0.35rem;
     left: 0.35rem;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -704,6 +756,7 @@ article:hover,
   .landing-nav-link {
     padding: 0.8rem 0.9rem;
     border-radius: 0.7rem;
+    color: #e2e8f0;
     text-align: left;
   }
 
@@ -718,6 +771,16 @@ article:hover,
   .landing-menu-toggle {
     display: inline-flex;
     flex: 0 0 auto;
+  }
+
+  .landing-menu-toggle[aria-expanded="true"] {
+    border-color: var(--campuscare-crimson);
+    color: var(--campuscare-crimson);
+  }
+
+  .landing-menu-toggle:focus-visible {
+    outline: 3px solid rgb(197 3 55 / 35%);
+    outline-offset: 2px;
   }
 
   .student-profile-copy {

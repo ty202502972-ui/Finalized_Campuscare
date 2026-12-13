@@ -1535,7 +1535,7 @@
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 0;
   border-radius: 0;
   background: #fff;
@@ -1543,13 +1543,19 @@
 }
 
 .student-sidebar {
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
   display: flex;
   width: 16rem;
   flex: 0 0 16rem;
   flex-direction: column;
   gap: 2rem;
+  height: calc(100vh - 2rem);
+  max-height: calc(100vh - 2rem);
   margin: 1rem 0 1rem 1rem;
   padding: 1.15rem 0.9rem;
+  overflow-y: auto;
   border: 1px solid #e2e8f0;
   border-radius: 1.25rem;
   background: #fff;
@@ -2223,12 +2229,23 @@
     flex-direction: column;
   }
 
+  .student-workspace {
+    width: 100%;
+  }
+
   .student-sidebar {
+    top: 0;
+    z-index: 30;
+    align-self: stretch;
     width: auto;
     flex: 0 0 auto;
     gap: 0.8rem;
-    margin: 0.8rem;
+    height: auto;
+    max-height: none;
+    margin: 0;
     padding: 0.8rem;
+    overflow: visible;
+    border-radius: 0 0 1.25rem 1.25rem;
   }
 
   .student-sidebar.student-sidebar--collapsed {
@@ -2307,6 +2324,11 @@
     display: none;
   }
 
+  .student-topbar {
+    position: static;
+    top: auto;
+  }
+
   .dashboard-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2332,7 +2354,7 @@
 
   .student-sidebar {
     gap: 0.65rem;
-    margin: 0.65rem;
+    margin: 0 0.65rem;
     padding: 0.65rem;
   }
 
@@ -2367,7 +2389,19 @@
   .student-topbar {
     min-height: 4.5rem;
     margin: 0.65rem 0.65rem 0;
-    padding: 0.5rem 1rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .student-topbar-title {
+    min-width: 0;
+  }
+
+  .student-topbar-title strong {
+    overflow: hidden;
+    max-width: 7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .student-topbar-title span {
@@ -2375,7 +2409,8 @@
   }
 
   .student-topbar-actions {
-    gap: 0.5rem;
+    flex: 0 0 auto;
+    gap: 0.35rem;
   }
 
   .student-profile {
@@ -2388,11 +2423,11 @@
   }
 
   .student-profile-copy {
-    max-width: 7.5rem;
+    max-width: 4.5rem;
   }
 
   .student-profile-copy small {
-    max-width: 7.5rem;
+    max-width: 4.5rem;
   }
 
   .main-content {
@@ -2498,5 +2533,21 @@
 
   .daily-notice-card {
     padding: 0.9rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .student-topbar-title span {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
+
+  .student-topbar-title strong {
+    max-width: 6rem;
+    font-size: 0.9rem;
+  }
+
+  .student-profile-copy small {
+    display: none;
   }
 }

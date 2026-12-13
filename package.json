@@ -12,6 +12,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test",
+    "e2e:seed": "node scripts/seedE2eAccounts.cjs",
+    "e2e:clean": "node scripts/seedE2eAccounts.cjs --clean",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
     "preview": "vite preview",
     "start": "node server.cjs"
   },
@@ -30,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "eslint": "^10.10.0",

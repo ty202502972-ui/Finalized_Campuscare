@@ -191,6 +191,31 @@
   min-height: 2.5rem;
 }
 
+.admin-dashboard .admin-sidebar__badge {
+  display: inline-flex;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0 0.25rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 18%);
+}
+
+.admin-dashboard .admin-sidebar--collapsed .admin-sidebar__badge {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  margin-left: 0;
+}
+
 .admin-dashboard .admin-sidebar--collapsed nav {
   display: grid;
   justify-items: center;

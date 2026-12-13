@@ -134,7 +134,35 @@ const resolveNoticeRecipient = (recipientValue) => {
 
   return { recipientEmail: email, recipientStudentId: studentId, recipientName };
 };
+
+const readSeenSidebarIds = (storageKey) => {
+  try {
+    const storedIds = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+    return new Set(Array.isArray(storedIds) ? storedIds : []);
+  } catch {
+    return new Set();
+  }
+};
+
+const saveSeenSidebarIds = (storageKey, existingIds, newIds, updateIds) => {
+  const nextIds = new Set(existingIds);
+  newIds.forEach((id) => nextIds.add(id));
+  updateIds(nextIds);
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify([...nextIds]));
+  } catch {
+    // The current view still clears the badge if browser storage is unavailable.
+  }
+};
+
+const getCorReviewNotificationId = (student) => (
+  `${student.id}:${student.cor_submitted_at || student.cor_document?.submittedAt || ''}`
+);
+
 export default function GrievanceQueue({ user = {}, onLogout }) {
+  const notificationScope = String(user.id || user.studentId || user.universityEmail || 'admin').toLowerCase();
+  const seenGrievancesStorageKey = `campuscare:${notificationScope}:seen-grievances`;
+  const seenReviewsStorageKey = `campuscare:${notificationScope}:seen-cor-reviews`;
   const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
@@ -157,6 +185,12 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
   const [notificationMsg, setNotificationMsg] = useState(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [readNotificationIds, setReadNotificationIds] = useState(() => new Set());
+  const [seenSubmittedGrievanceIds, setSeenSubmittedGrievanceIds] = useState(
+    () => readSeenSidebarIds(seenGrievancesStorageKey),
+  );
+  const [seenCorReviewIds, setSeenCorReviewIds] = useState(
+    () => readSeenSidebarIds(seenReviewsStorageKey),
+  );
   const notificationPanelRef = useRef(null);
 
   // Settings State
@@ -242,23 +276,27 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
   useEffect(() => {
     let active = true;
     const loadPendingStudents = async () => {
-      if (activeNav !== 'Verification Reviews') return;
-      setVerificationLoading(true);
-      setVerificationError('');
+      if (document.hidden) return;
+      if (activeNav === 'Verification Reviews') {
+        setVerificationLoading(true);
+        setVerificationError('');
+      }
       try {
         const result = await apiRequest('/api/auth/students/pending');
         if (active) setPendingStudents(result.students);
       } catch (error) {
-        if (active) {
+        if (active && activeNav === 'Verification Reviews') {
           setVerificationError(error instanceof Error ? error.message : 'Unable to load verification reviews.');
         }
       } finally {
-        if (active) setVerificationLoading(false);
+        if (active && activeNav === 'Verification Reviews') setVerificationLoading(false);
       }
     };
     loadPendingStudents();
+    const intervalId = window.setInterval(loadPendingStudents, 30000);
     return () => {
       active = false;
+      window.clearInterval(intervalId);
     };
   }, [activeNav]);
 
@@ -512,13 +550,19 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
     openCaseDetails(caseItem);
   };
 
+  const submittedGrievanceCount = cases.filter((item) => (
+    item.status === 'Submitted' && !seenSubmittedGrievanceIds.has(String(item.grievanceId))
+  )).length;
+  const pendingVerificationCount = pendingStudents.filter((student) => (
+    student.cor_status === 'pending' && !seenCorReviewIds.has(getCorReviewNotificationId(student))
+  )).length;
   const navItems = [
     { label: 'Live Grievances', icon: Radio },
-    { label: 'Grievance Queue', icon: Inbox },
+    { label: 'Grievance Queue', icon: Inbox, badgeCount: submittedGrievanceCount },
     { label: 'Departments', icon: Building2 },
     { label: 'Web Analytics', icon: BarChart3 },
     { label: 'Student Filers', icon: Users },
-    { label: 'Verification Reviews', icon: CheckCircle2 },
+    { label: 'Verification Reviews', icon: CheckCircle2, badgeCount: pendingVerificationCount },
     { label: 'Direct Notices', icon: MessageSquare },
     { label: 'Settings', icon: Settings }
   ];
@@ -930,10 +974,28 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                     key={item.label}
                     type="button"
                     onClick={() => {
+                      if (item.label === 'Grievance Queue') {
+                        saveSeenSidebarIds(
+                          seenGrievancesStorageKey,
+                          seenSubmittedGrievanceIds,
+                          cases.filter((caseItem) => caseItem.status === 'Submitted')
+                            .map((caseItem) => String(caseItem.grievanceId)),
+                          setSeenSubmittedGrievanceIds,
+                        );
+                      }
+                      if (item.label === 'Verification Reviews') {
+                        saveSeenSidebarIds(
+                          seenReviewsStorageKey,
+                          seenCorReviewIds,
+                          pendingStudents.filter((student) => student.cor_status === 'pending')
+                            .map(getCorReviewNotificationId),
+                          setSeenCorReviewIds,
+                        );
+                      }
                       setActiveNav(item.label);
                       setAdminMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer ${
+                    className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-[color,background-color,border-color,box-shadow] cursor-pointer ${
                       isActive
                         ? 'bg-slate-100 text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -941,6 +1003,15 @@ export default function GrievanceQueue({ user = {}, onLogout }) {
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-slate-900' : 'text-slate-500'}`} />
                     <span className="admin-sidebar__nav-label">{item.label}</span>
+                    {item.badgeCount > 0 && (
+                      <span
+                        className="admin-sidebar__badge"
+                        aria-label={`${item.badgeCount} ${item.label === 'Grievance Queue' ? 'new grievances' : 'pending verification reviews'}`}
+                        title={`${item.badgeCount} ${item.label === 'Grievance Queue' ? 'new grievances' : 'pending verification reviews'}`}
+                      >
+                        {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                      </span>
+                    )}
                   </button>
                 );
               })}

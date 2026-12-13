@@ -4,6 +4,7 @@ import { CheckCircle2, ChevronDown, Clock, Heart, HelpCircle, Lock, Mail, MapPin
 // share the single WebP copy (photos converted from PNG at quality 80).
 import campusCareLogo from './assets/campuscare-logo-transparent.png';
 import ladyJustice from './assets/lady-justice.png';
+import ladyJusticeCutout from './assets/lady-justice-cutout.png';
 import campusLawn from './assets/wmsu-campus-lawn.webp';
 import engineeringBuilding from './assets/wmsu-engineering-building.webp';
 import heritageBuilding from './assets/wmsu-heritage-building.webp';
@@ -14,16 +15,8 @@ import CircularGallery from './CircularGallery.jsx';
 import MaskedHeading from './MaskedHeading.jsx';
 import SideRays from './SideRays.jsx';
 
-const LANDING_THEME_STORAGE_KEY = 'campuscare-landing-theme';
-
 const getInitialLandingTheme = () => {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    return window.localStorage.getItem(LANDING_THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
-  } catch (error) {
-    console.error('Unable to read the saved landing-page theme.', error);
-    return 'dark';
-  }
+  return 'light';
 };
 
 export default function CampusCareLanding({ isAuthenticated = false, onLogin }) {
@@ -31,14 +24,6 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialLandingTheme);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(LANDING_THEME_STORAGE_KEY, theme);
-    } catch (error) {
-      console.error('Unable to save the landing-page theme.', error);
-    }
-  }, [theme]);
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -165,7 +150,6 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
           lightMode
           opacity={1}
         />
-        <div className="landing-background-justice landing-background-justice--lady" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
@@ -215,40 +199,45 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
         </header>
 
         <main id="top">
-          <section className="mx-auto max-w-3xl pb-16 pt-20 text-center" data-scroll-reveal>
-            <MaskedHeading
-              tag="h1"
-              text="Your voice, our commitment."
-              src={ladyJustice}
-              className="text-slate-900"
-              style={{ marginBottom: '1.5rem' }}
-              fillScale={1.25}
-              parallax={26}
-              reveal="scale"
-              trigger="view"
-              duration={1.1}
-              stagger={0.09}
-              drift={18}
-              hoverZoom={0}
-              align="center"
-              brightness={1}
-              saturation={1}
-              outline={false}
-              weight={900}
-              tracking={-0.03}
-              lineHeight={1.06}
-              textScale={0.1}
-            />
-            <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-slate-600">
-              A simple and secure platform for students to submit and track their complaints and concerns. Every voice matters, and every concern deserves action.
-            </p>
-            <div className="mb-10 flex flex-wrap items-center justify-center gap-4">
-              <button type="button" onClick={onLogin} className="flex items-center gap-2 rounded-full bg-[#c50337] px-6 py-3 text-sm font-medium text-white shadow-md transition-[transform,background-color,box-shadow] hover:bg-[#02060e] hover:shadow-lg">
-                Submit a Concern <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => scrollToSection('about')} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
-                About Us
-              </button>
+          <section className="landing-hero" data-scroll-reveal>
+            <div className="landing-hero-copy">
+              <MaskedHeading
+                tag="h1"
+                text="Your voice, our commitment."
+                src={ladyJustice}
+                className="text-slate-900"
+                style={{ marginBottom: '1.5rem' }}
+                fillScale={1.25}
+                parallax={26}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                hoverZoom={0}
+                align="left"
+                brightness={1}
+                saturation={1}
+                outline={false}
+                weight={900}
+                tracking={-0.03}
+                lineHeight={1.06}
+                textScale={0.1}
+              />
+              <p className="landing-hero-description mb-8 max-w-2xl text-base leading-relaxed text-slate-600">
+                A simple and secure platform for students to submit and track their complaints and concerns. Every voice matters, and every concern deserves action.
+              </p>
+              <div className="landing-hero-actions mb-10 flex flex-wrap items-center gap-4">
+                <button type="button" onClick={onLogin} className="flex items-center gap-2 rounded-full bg-[#c50337] px-6 py-3 text-sm font-medium text-white shadow-md transition-[transform,background-color,box-shadow] hover:bg-[#02060e] hover:shadow-lg">
+                  Submit a Concern <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => scrollToSection('about')} className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50">
+                  About Us
+                </button>
+              </div>
+            </div>
+            <div className="landing-hero-visual" aria-hidden="true">
+              <img src={ladyJusticeCutout} alt="" />
             </div>
           </section>
 
@@ -366,7 +355,7 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {aboutCards.map(({ icon: Icon, title, description, note }, index) => (
-                <article key={title} data-scroll-reveal data-interactive-card style={{ '--reveal-delay': `${index * 70}ms` }} className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-white/90 p-6 shadow-sm">
+                <article key={title} data-scroll-reveal data-interactive-card style={{ '--reveal-delay': `${index * 70}ms` }} className="landing-community-card flex flex-col justify-between p-2">
                   <div>
                     <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                     <h3 className="mb-2 text-sm font-bold text-slate-900">{title}</h3>
@@ -419,7 +408,7 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
             </div>
             <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
               {communityCards.map(({ icon: Icon, title, description, note }, index) => (
-                <article key={title} data-scroll-reveal data-interactive-card style={{ '--reveal-delay': `${index * 70}ms` }} className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-white/90 p-6 shadow-sm">
+                <article key={title} data-scroll-reveal data-interactive-card style={{ '--reveal-delay': `${index * 70}ms` }} className="landing-community-card flex flex-col justify-between p-2">
                   <div>
                     <span className="mb-4 flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                     <h3 className="mb-2 text-sm font-bold text-slate-900">{title}</h3>
@@ -549,7 +538,7 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
                   <div><p className="font-semibold text-slate-800">Hotline</p><p className="text-slate-500">(062) 991-1771 loc. 104</p></div>
                 </div>
-                <p className="rounded-xl border border-rose-100 bg-rose-50/60 p-3 text-[11px] leading-relaxed text-rose-700">
+                <p className="landing-emergency-notice rounded-xl border border-rose-100 bg-rose-50/60 p-3 text-[11px] leading-relaxed text-rose-700">
                   <strong>Emergency Notice:</strong> For immediate personal safety or urgent crisis response, contact campus security or the nearest guidance center immediately.
                 </p>
               </aside>

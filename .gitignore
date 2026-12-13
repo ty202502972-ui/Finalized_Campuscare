@@ -11,3 +11,7 @@ qa-report/
 campuscare-backup*
 .vercel
 .env.local
+test-results/
+playwright-report/
+tests/e2e/.auth/
+.playwright/

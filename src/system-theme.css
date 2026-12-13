@@ -69,6 +69,17 @@
   transform: none !important;
 }
 
+.campuscare-landing .landing-community-card,
+.campuscare-landing .landing-community-card:hover,
+.campuscare-landing .landing-community-card.is-visible,
+.campuscare-landing .landing-community-card.is-visible:hover {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
 .campuscare-landing article span[class*="bg-slate-100"],
 .campuscare-landing .landing-menu-toggle {
   border-color: var(--campuscare-border);
@@ -116,6 +127,13 @@
   color: var(--campuscare-crimson) !important;
 }
 
+.campuscare-landing .landing-emergency-notice {
+  border-color: #fecdd3 !important;
+  background-color: #fff1f2 !important;
+  color: #881337 !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
 .campuscare-landing[data-theme="light"] {
   --campuscare-crimson: #c50337;
   --campuscare-crimson-dark: #a3002e;
@@ -137,10 +155,8 @@
   opacity: 0.28;
 }
 
-.campuscare-landing[data-theme="light"] .landing-background-justice {
+.campuscare-landing[data-theme="light"] .landing-hero-visual img {
   filter: saturate(0.95) brightness(1);
-  mix-blend-mode: normal;
-  opacity: 0.62;
 }
 
 .campuscare-landing[data-theme="light"] .landing-header,

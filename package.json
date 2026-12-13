@@ -8,6 +8,7 @@
     "api": "node server.cjs",
     "account:add": "node scripts/provisionAccount.cjs",
     "db:init": "node scripts/initDatabase.cjs",
+    "gmail:authorize": "node scripts/authorizeGmailSender.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test",
@@ -15,9 +16,11 @@
     "start": "node server.cjs"
   },
   "dependencies": {
+    "@google-cloud/local-auth": "^3.0.1",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.6.1",
     "express": "^5.3.0",
+    "googleapis": "^191.0.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.61.0",
     "nodemailer": "^10.6.6",

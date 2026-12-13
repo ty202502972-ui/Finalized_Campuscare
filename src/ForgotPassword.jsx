@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { apiRequest } from './apiClient.js';
 
-const genericRequestMessage = 'If an active account uses that Gmail address, a reset code has been sent.';
+const genericRequestMessage = 'If an active account uses that WMSU email address, a reset code has been sent.';
 
 export default function ForgotPassword({ onBackToLogin }) {
   const [step, setStep] = useState('request');
@@ -71,7 +71,7 @@ export default function ForgotPassword({ onBackToLogin }) {
           {step === 'complete' ? 'Password updated' : 'Forgot password?'}
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          {step === 'request' && 'Enter the Gmail address already linked to your account. We’ll email a one-time reset code.'}
+          {step === 'request' && 'Enter the WMSU email address already linked to your account. We’ll email a one-time reset code.'}
           {step === 'reset' && 'Enter the code from your email and choose a new password.'}
           {step === 'complete' && 'Your password has been changed. Sign in with your new password.'}
         </p>
@@ -82,7 +82,7 @@ export default function ForgotPassword({ onBackToLogin }) {
         {step === 'request' && (
           <form onSubmit={handleRequestCode} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="reset-email" className="text-xs font-semibold text-slate-700">Gmail address</label>
+              <label htmlFor="reset-email" className="text-xs font-semibold text-slate-700">WMSU email address</label>
               <input
                 id="reset-email"
                 name="email"
@@ -91,7 +91,7 @@ export default function ForgotPassword({ onBackToLogin }) {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="student@gmail.com"
+                placeholder="student@wmsu.edu.ph"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm text-slate-900 focus:border-[#c50337] focus:outline-none focus:ring-2 focus:ring-[#c50337]/20"
               />
             </div>

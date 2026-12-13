@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ChevronDown, Clock, Heart, HelpCircle, Lock, Mail, MapPin, Menu, MessageSquare, Phone, Send, ShieldAlert, Sparkles, ArrowUpRight, UserCheck, Users, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Clock, Heart, HelpCircle, Lock, Mail, MapPin, Menu, MessageSquare, Moon, Phone, Send, ShieldAlert, Sparkles, Sun, ArrowUpRight, UserCheck, Users, X } from 'lucide-react';
 // The login and landing hero backgrounds were byte-identical PNGs; both now
 // share the single WebP copy (photos converted from PNG at quality 80).
 import campusCareLogo from './assets/campuscare-logo-transparent.png';
+import ladyJustice from './assets/lady-justice.png';
 import campusLawn from './assets/wmsu-campus-lawn.webp';
 import engineeringBuilding from './assets/wmsu-engineering-building.webp';
 import heritageBuilding from './assets/wmsu-heritage-building.webp';
@@ -10,12 +11,34 @@ import mainCampusBuilding from './assets/wmsu-main-campus-building.webp';
 import registrarBuilding from './assets/wmsu-registrar-building.webp';
 import studentCommunity from './assets/wmsu-student-community-palaro-2025.webp';
 import CircularGallery from './CircularGallery.jsx';
+import MaskedHeading from './MaskedHeading.jsx';
 import SideRays from './SideRays.jsx';
+
+const LANDING_THEME_STORAGE_KEY = 'campuscare-landing-theme';
+
+const getInitialLandingTheme = () => {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    return window.localStorage.getItem(LANDING_THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  } catch (error) {
+    console.error('Unable to read the saved landing-page theme.', error);
+    return 'dark';
+  }
+};
 
 export default function CampusCareLanding({ isAuthenticated = false, onLogin }) {
   const [contactStatus, setContactStatus] = useState('');
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 24);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(getInitialLandingTheme);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANDING_THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      console.error('Unable to save the landing-page theme.', error);
+    }
+  }, [theme]);
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -121,7 +144,7 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
   }));
 
   return (
-    <div className="campuscare-landing relative min-h-screen overflow-clip bg-[#02060e] text-slate-100 selection:bg-rose-100 selection:text-rose-600">
+    <div data-theme={theme} className="campuscare-landing relative min-h-screen overflow-clip bg-[#02060e] text-slate-100 selection:bg-rose-100 selection:text-rose-600">
       <div className="landing-background-art absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
         <SideRays
           className="landing-side-rays"
@@ -169,6 +192,17 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
           <button
             type="button"
+            className="landing-theme-toggle"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-pressed={theme === 'light'}
+            onClick={() => setTheme(currentTheme => currentTheme === 'dark' ? 'light' : 'dark')}
+          >
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
             className="landing-menu-toggle"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
@@ -185,9 +219,29 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
         <main id="top">
           <section className="mx-auto max-w-3xl pb-16 pt-20 text-center" data-scroll-reveal>
-            <h1 className="mb-6 text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-              Your voice, our commitment.
-            </h1>
+            <MaskedHeading
+              tag="h1"
+              text="Your voice, our commitment."
+              src={ladyJustice}
+              className="text-slate-900"
+              style={{ marginBottom: '1.5rem' }}
+              fillScale={1.25}
+              parallax={26}
+              reveal="scale"
+              trigger="view"
+              duration={1.1}
+              stagger={0.09}
+              drift={18}
+              hoverZoom={0}
+              align="center"
+              brightness={1}
+              saturation={1}
+              outline={false}
+              weight={900}
+              tracking={-0.03}
+              lineHeight={1.06}
+              textScale={0.1}
+            />
             <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-slate-600">
               A simple and secure platform for students to submit and track their complaints and concerns. Every voice matters, and every concern deserves action.
             </p>
@@ -213,7 +267,19 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
           <section className="campus-photo-section mb-20" data-scroll-reveal aria-labelledby="campus-photo-title">
             <div className="campus-photo-heading">
-              <h2 id="campus-photo-title">A campus worth speaking up for.</h2>
+              <MaskedHeading
+                id="campus-photo-title"
+                text="A campus worth speaking up for."
+                src={mainCampusBuilding}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.11}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p>From the places we learn to the people who make WMSU feel like home, every Normalite deserves to be heard.</p>
             </div>
             <div className="campus-photo-gallery">
@@ -244,7 +310,19 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
           <section className="campus-video-section" data-scroll-reveal aria-labelledby="campus-video-title">
             <div className="campus-video-heading">
-              <h2 id="campus-video-title">Welcome to Western Mindanao State University!</h2>
+              <MaskedHeading
+                id="campus-video-title"
+                text="Welcome to Western Mindanao State University!"
+                src={heritageBuilding}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.038}
+                weight={800}
+                lineHeight={1.15}
+              />
               <p>Watch the official video from WMSU Specials.</p>
             </div>
             <div className="campus-video-frame">
@@ -272,7 +350,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" /> Institutional Trust &amp; Mission
               </span>
-              <h2 className="mb-4 text-2xl font-bold text-slate-900 sm:text-3xl">About WMSU CampusCare</h2>
+              <MaskedHeading
+                text="About WMSU CampusCare"
+                src={mainCampusBuilding}
+                className="text-slate-900"
+                style={{ marginBottom: '1rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 Western Mindanao State University&apos;s official Student Complaint and Grievance Tracking System (SCGTS) — ensuring every Normalite has an impartial, safe, and transparent voice.
               </p>
@@ -312,7 +403,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" aria-hidden="true" /> Normalite Solidarity &amp; Care
               </span>
-              <h2 className="mb-4 text-2xl font-bold text-slate-900 sm:text-3xl">A vibrant, caring community where every Normalite is heard.</h2>
+              <MaskedHeading
+                text="A vibrant, caring community where every Normalite is heard."
+                src={studentCommunity}
+                className="text-slate-900"
+                style={{ marginBottom: '1rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.042}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 CampusCare connects students, peer advocates, and counselors to help build a safe, empathetic, and uplifting Western Mindanao State University.
               </p>
@@ -345,7 +449,21 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> Helpful Information
               </span>
-              <h2 id="landing-faq-title" className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">Frequently Asked Questions</h2>
+              <MaskedHeading
+                id="landing-faq-title"
+                text="Frequently Asked Questions"
+                src={registrarBuilding}
+                className="text-slate-900"
+                style={{ marginBottom: '0.75rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                 Quick answers about getting started, verification, and tracking a concern.
               </p>
@@ -404,7 +522,20 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" /> Get In Touch
               </span>
-              <h2 className="mb-3 text-2xl font-bold text-slate-900 sm:text-3xl">Contact Support &amp; Helpdesk</h2>
+              <MaskedHeading
+                text="Contact Support & Helpdesk"
+                src={campusLawn}
+                className="text-slate-900"
+                style={{ marginBottom: '0.75rem' }}
+                reveal="scale"
+                trigger="view"
+                duration={1.1}
+                stagger={0.09}
+                drift={18}
+                textScale={0.045}
+                weight={800}
+                lineHeight={1.1}
+              />
               <p className="text-xs text-slate-600 sm:text-sm">Have questions regarding system guidelines, ticket statuses, or general campus support? Send us a message directly.</p>
             </div>
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">

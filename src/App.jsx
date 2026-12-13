@@ -13,6 +13,7 @@ import PrivacyNotice from './PrivacyNotice.jsx';
 // admin queue (incl. analytics + PDF builder) or the superadmin console,
 // and vice versa. Landing/login stay in the initial bundle.
 const Register = lazy(() => import('./Register.jsx'));
+const ForgotPassword = lazy(() => import('./ForgotPassword.jsx'));
 const StudentVerification = lazy(() => import('./StudentVerification.jsx'));
 const Dashboard = lazy(() => import('./Dashboard.jsx'));
 const SubmitGrievance = lazy(() => import('./SubmitGrievance.jsx'));
@@ -63,6 +64,10 @@ const getInitialView = () => {
 
   if (window.location.hash === '#register') {
     return 'register';
+  }
+
+  if (window.location.hash === '#forgot-password') {
+    return 'forgot-password';
   }
 
   if (window.location.hash === '#submit-grievance') {
@@ -257,6 +262,12 @@ export default function App() {
   const handleGoToRegister = () => {
     setCurrentView('register');
     window.location.hash = '#register';
+  };
+
+  const handleGoToForgotPassword = () => {
+    setNotification(null);
+    setCurrentView('forgot-password');
+    window.location.hash = '#forgot-password';
   };
 
   const handleGoToLogin = async () => {
@@ -513,6 +524,16 @@ export default function App() {
     );
   }
 
+  if (currentView === 'forgot-password') {
+    return (
+      <div className="app-view-transition">
+        <Suspense fallback={viewLoadingFallback}>
+          <ForgotPassword onBackToLogin={handleGoToLogin} />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (currentView === 'verification') {
     return (
       <div className="app-view-transition">
@@ -694,6 +715,15 @@ export default function App() {
                     placeholder="••••••••••••"
                     className="w-full cursor-text caret-[#c50337] px-3.5 py-2.5 sm:py-3 bg-white text-slate-900 font-semibold text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c50337]/20 focus:border-[#c50337] transition-[border-color,box-shadow,background-color] placeholder:text-gray-400"
                   />
+                </div>
+                <div className="text-right">
+                  <button
+                    type="button"
+                    onClick={handleGoToForgotPassword}
+                    className="text-xs font-semibold text-[#c50337] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c50337]"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
               </div>
 

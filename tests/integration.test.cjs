@@ -207,13 +207,27 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
     const registered = await api('POST', '/api/auth/register', null, {
       id: registeredStudentId,
       first_name: 'Dept',
+      middle_name: 'Marie',
       last_name: 'Tester',
       email: `dept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: departmentId,
     });
     assert.equal(registered.status, 201, registered.text.slice(0, 200));
     assert.equal(registered.json.user.department_id, departmentId);
+    assert.equal(registered.json.user.full_name, 'Dept Marie Tester');
+
+    const mismatchedPasswords = await api('POST', '/api/auth/register', null, {
+      id: `2099-${numericBase + 2}`,
+      first_name: 'Password',
+      last_name: 'Mismatch',
+      email: `mismatch-${runId}@wmsu.edu.ph`,
+      password: 'StudentPass1',
+      confirm_password: 'DifferentPass1',
+    });
+    assert.equal(mismatchedPasswords.status, 400);
+    assert.match(mismatchedPasswords.json.message, /passwords do not match/i);
 
     const bogus = await api('POST', '/api/auth/register', null, {
       id: `2099-${numericBase + 1}`,
@@ -221,6 +235,7 @@ test.describe('CampusCare API integration', { skip: !RUN_INTEGRATION && 'set CAM
       last_name: 'Dept',
       email: `baddept-${runId}@wmsu.edu.ph`,
       password: 'StudentPass1',
+      confirm_password: 'StudentPass1',
       department_id: 999999,
     });
     assert.equal(bogus.status, 400, bogus.text.slice(0, 200));

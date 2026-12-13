@@ -5,10 +5,12 @@ const db = require('../config/db.cjs');
 const { verifyBcryptPassword } = require('../config/passwordAuth.cjs');
 const {
   getEmailProviderConfig,
-  sendCampusCareEmail,
+  sendOtpEmail,
 } = require('../config/passwordResetEmail.cjs');
 const {
   createPasswordResetCode,
+  hashPasswordResetCode,
+  isWmsuEmailAddress,
   verifyPasswordResetCode,
 } = require('../config/passwordReset.cjs');
 const createRequestRateLimiter = require('../middleware/requestRateLimit.cjs');
@@ -580,9 +582,9 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
     return res.json({ message: 'Administrators do not require student email verification.' });
   }
   const emailProviderConfig = getEmailProviderConfig();
-  if (!emailProviderConfig.gmailApiConfig && !emailProviderConfig.gmailConfig && !emailProviderConfig.resendConfig) {
+  if (!Object.values(emailProviderConfig).some(Boolean)) {
     return res.status(503).json({
-      message: 'Email verification is unavailable. Configure Gmail API OAuth credentials or an email provider.',
+      message: 'Email verification is unavailable. Configure Gmail API OAuth, Brevo, Resend, or Gmail SMTP settings.',
     });
   }
 
@@ -622,7 +624,7 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
     }
 
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const codeHash = hashPasswordResetCode(code);
     await db.query('DELETE FROM email_verification_codes WHERE user_id = $1', [req.user.id]);
     await db.query(
       `INSERT INTO email_verification_codes (user_id, code_hash, expires_at)
@@ -631,14 +633,14 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
     );
 
     try {
-      await sendCampusCareEmail({
+      await sendOtpEmail({
         ...emailProviderConfig,
         to: req.sessionUser.email,
         subject: 'CampusCare email verification code',
-        text: `Your CampusCare verification code is ${code}. It expires in 10 minutes.`,
+        text: `Your CampusCare verification code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
       });
     } catch (error) {
-      console.error('Email verification delivery error:', error instanceof Error ? error.message : 'Unknown error');
+      console.error('Verification email delivery error:', error);
       try {
         await db.query(
           'DELETE FROM email_verification_codes WHERE user_id = $1 AND code_hash = $2',
@@ -648,7 +650,7 @@ router.post('/verification/send', authenticateSession, async (req, res) => {
         console.error('Email verification code cleanup error:', cleanupError);
       }
       return res.status(503).json({
-        message: 'The email service could not deliver the code. Check its sender and authorization settings.',
+        message: 'The email provider could not deliver the code. Check the Gmail or Resend sender configuration.',
       });
     }
     return res.json({ message: 'A 6-digit verification code was sent to your WMSU email.' });
@@ -665,7 +667,7 @@ router.post('/verification/verify', authenticateSession, async (req, res) => {
   }
 
   try {
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const codeHash = hashPasswordResetCode(code);
     const result = await db.query(
       `DELETE FROM email_verification_codes
        WHERE user_id = $1
@@ -868,14 +870,14 @@ router.get('/departments', async (_req, res) => {
 
 router.post('/password/forgot', limitPasswordResetRequests, async (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  const genericMessage = 'If an active account uses that WMSU email address, a reset code has been sent.';
+  const genericMessage = 'If an active account uses that email address, a reset code has been sent.';
   const emailProviderConfig = getEmailProviderConfig();
-  if (!emailProviderConfig.gmailApiConfig && !emailProviderConfig.gmailConfig && !emailProviderConfig.resendConfig) {
+  if (!Object.values(emailProviderConfig).some(Boolean)) {
     return res.status(503).json({
-      message: 'Password recovery is unavailable. Configure Gmail API OAuth credentials or an email provider.',
+      message: 'Password recovery is unavailable. Configure Gmail API OAuth, Brevo, Resend, or Gmail SMTP settings.',
     });
   }
-  if (!WMSU_EMAIL_PATTERN.test(email) || email.length > 100) {
+  if (!isWmsuEmailAddress(email) || email.length > 100) {
     return res.json({ message: genericMessage });
   }
 
@@ -901,14 +903,14 @@ router.post('/password/forgot', limitPasswordResetRequests, async (req, res) => 
     );
 
     try {
-      await sendCampusCareEmail({
+      await sendOtpEmail({
         ...emailProviderConfig,
         to: user.email,
         subject: 'CampusCare password reset code',
         text: `Your CampusCare password reset code is ${resetCode.code}. It expires in 15 minutes. If you did not request this, you can ignore this email.`,
       });
     } catch (error) {
-      console.error('Password reset email delivery error:', error instanceof Error ? error.message : 'Unknown error');
+      console.error('Password reset email delivery error:', error);
       try {
         await db.query(
           'DELETE FROM password_reset_codes WHERE user_id = $1 AND code_hash = $2',
@@ -934,7 +936,7 @@ router.post('/password/reset', limitPasswordResetAttempts, async (req, res) => {
   const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
   const { password, confirm_password: confirmPassword } = req.body || {};
   if (
-    !WMSU_EMAIL_PATTERN.test(email)
+    !isWmsuEmailAddress(email)
     || email.length > 100
     || !/^\d{6}$/.test(code)
     || typeof password !== 'string'

@@ -9,6 +9,7 @@ const complaintRoutes = require('./routes/complaintRoutes.cjs');
 const noticeRoutes = require('./routes/noticeRoutes.cjs');
 const settingsRoutes = require('./routes/settingsRoutes.cjs');
 const csrfProtection = require('./middleware/csrfProtection.cjs');
+const { createCorsProtection, parseAllowedOrigins } = require('./middleware/corsProtection.cjs');
 const { authenticateSession, authorizeRoles } = require('./middleware/authMiddleware.cjs');
 const { ADMIN_ROLES } = require('./middleware/rolePermissions.cjs');
 const {
@@ -22,7 +23,22 @@ const {
 const app = express();
 const distDirectory = path.join(__dirname, 'dist');
 const requireAdmin = [authenticateSession, authorizeRoles(...ADMIN_ROLES)];
+// Behind Render's (and Vercel's) reverse proxy, req.ip is the proxy's
+// address unless trust proxy is set — which would collapse every
+// client's rate-limit bucket into one shared bucket. Defaults to 1 hop
+// in production; override with TRUST_PROXY_HOPS (see DEPLOY.md).
+const trustProxyHopsRaw = process.env.TRUST_PROXY_HOPS;
+const trustProxyHops = trustProxyHopsRaw === undefined || trustProxyHopsRaw === ''
+  ? (process.env.NODE_ENV === 'production' ? 1 : 0)
+  : Number(trustProxyHopsRaw);
+if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 10) {
+  throw new Error('TRUST_PROXY_HOPS must be an integer between 0 and 10.');
+}
+app.set('trust proxy', trustProxyHops);
 configureAppSecurity(app);
+// Credentialed CORS for the split Vercel-frontend / Render-API setup.
+// No-ops for same-origin requests when ALLOWED_ORIGINS is unset.
+app.use('/api', createCorsProtection({ allowedOrigins: parseAllowedOrigins(process.env.ALLOWED_ORIGINS) }));
 app.use('/api', csrfProtection);
 app.use(express.json({ limit: '3mb' }));
 
@@ -97,8 +113,10 @@ db.query('SELECT 1')
       });
     }, 60 * 60 * 1000);
     cleanupInterval.unref();
-    app.listen(port, () => {
-      console.log(`CampusCare API listening on port ${port}; PostgreSQL connected.`);
+    // Render injects PORT and expects the service on 0.0.0.0 (Azure-Guide
+    // Step 3) — never hardcode localhost/a fixed port here.
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`CampusCare API listening on 0.0.0.0:${port}; PostgreSQL connected.`);
     });
   })
   .catch(async (error) => {

@@ -4,18 +4,28 @@ const {
   createPasswordResetCode,
   hashPasswordResetCode,
   isGmailAddress,
+  isWmsuEmailAddress,
   verifyPasswordResetCode,
 } = require('../config/passwordReset.cjs');
 const { getGmailSmtpConfig, sendGmailEmail } = require('../config/gmailSmtp.cjs');
-const { sendPasswordResetEmail } = require('../config/passwordResetEmail.cjs');
+const { sendOtpEmail, sendPasswordResetEmail } = require('../config/passwordResetEmail.cjs');
 
-test('password recovery accepts Gmail addresses but not other email domains', () => {
-  assert.equal(isGmailAddress('student.name+reset@gmail.com'), true);
-  assert.equal(isGmailAddress('Student@GMAIL.COM'), true);
+test('Gmail sender validation accepts only gmail.com addresses', () => {
+  assert.equal(isGmailAddress('campuscare-sender@gmail.com'), true);
+  assert.equal(isGmailAddress('Sender@GMAIL.COM'), true);
   assert.equal(isGmailAddress('student@wmsu.edu.ph'), false);
   assert.equal(isGmailAddress('student@example.com'), false);
   assert.equal(isGmailAddress('not-an-email'), false);
   assert.equal(isGmailAddress(null), false);
+});
+
+test('OTP recipients are WMSU addresses', () => {
+  assert.equal(isWmsuEmailAddress('student.name@wmsu.edu.ph'), true);
+  assert.equal(isWmsuEmailAddress('Student@WMSU.EDU.PH'), true);
+  assert.equal(isWmsuEmailAddress('student@gmail.com'), false);
+  assert.equal(isWmsuEmailAddress('student@example.com'), false);
+  assert.equal(isWmsuEmailAddress('not-an-email'), false);
+  assert.equal(isWmsuEmailAddress(null), false);
 });
 
 test('getGmailSmtpConfig rejects missing or placeholder credentials', () => {
@@ -46,7 +56,7 @@ test('sendGmailEmail uses Gmail SMTP and sends with the configured account', asy
   const result = await sendGmailEmail({
     user: 'campuscare@gmail.com',
     appPassword: 'abcdefghijklmnop',
-    to: 'student@gmail.com',
+    to: 'student@wmsu.edu.ph',
     subject: 'Password reset code',
     text: 'Code: 123456',
   }, (options) => {
@@ -62,10 +72,13 @@ test('sendGmailEmail uses Gmail SMTP and sends with the configured account', asy
   assert.deepEqual(transportOptions, {
     service: 'gmail',
     auth: { user: 'campuscare@gmail.com', pass: 'abcdefghijklmnop' },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
   assert.deepEqual(message, {
     from: 'CampusCare <campuscare@gmail.com>',
-    to: 'student@gmail.com',
+    to: 'student@wmsu.edu.ph',
     subject: 'Password reset code',
     text: 'Code: 123456',
   });
@@ -77,7 +90,7 @@ test('password reset email uses Resend when Gmail SMTP is not configured', async
   const result = await sendPasswordResetEmail({
     gmailConfig: null,
     resendConfig: { apiKey: 're_test_key', from: 'CampusCare <care@example.org>' },
-    to: 'student@gmail.com',
+    to: 'student@wmsu.edu.ph',
     subject: 'Password reset code',
     text: 'Code: 123456',
   }, {
@@ -90,7 +103,7 @@ test('password reset email uses Resend when Gmail SMTP is not configured', async
   assert.deepEqual(message, {
     apiKey: 're_test_key',
     from: 'CampusCare <care@example.org>',
-    to: 'student@gmail.com',
+    to: 'student@wmsu.edu.ph',
     subject: 'Password reset code',
     text: 'Code: 123456',
   });
@@ -103,7 +116,7 @@ test('password reset email prefers Gmail SMTP when both providers are configured
   await sendPasswordResetEmail({
     gmailConfig: { user: 'sender@gmail.com', appPassword: 'abcdefghijklmnop' },
     resendConfig: { apiKey: 're_test_key', from: 'CampusCare <care@example.org>' },
-    to: 'student@gmail.com',
+    to: 'student@wmsu.edu.ph',
     subject: 'Password reset code',
     text: 'Code: 123456',
   }, {
@@ -113,7 +126,7 @@ test('password reset email prefers Gmail SMTP when both providers are configured
     async sendResendEmail() {
       resendUsed = true;
     },
-  });
+  }, { preferredProvider: 'gmail' });
 
   assert.equal(gmailUsed, true);
   assert.equal(resendUsed, false);
@@ -124,7 +137,7 @@ test('password reset email rejects when no provider is configured', async () => 
     sendPasswordResetEmail({
       gmailConfig: null,
       resendConfig: null,
-      to: 'student@gmail.com',
+      to: 'student@wmsu.edu.ph',
       subject: 'Password reset code',
       text: 'Code: 123456',
     }),
@@ -132,7 +145,84 @@ test('password reset email rejects when no provider is configured', async () => 
   );
 });
 
-test('password reset codes are zero-padded and stored as a SHA-256 digest', () => {
+test('OTP email falls back to Resend when Gmail delivery fails', async () => {
+  let gmailAttempted = false;
+  let resendMessage;
+  const result = await sendOtpEmail({
+    gmailConfig: { user: 'sender@gmail.com', appPassword: 'abcdefghijklmnop' },
+    resendConfig: { apiKey: 're_test_key', from: 'CampusCare <care@example.org>' },
+    to: 'student@wmsu.edu.ph',
+    subject: 'CampusCare password reset code',
+    text: 'Code: 123456',
+  }, {
+    async sendGmailEmail() {
+      gmailAttempted = true;
+      throw new Error('Gmail SMTP unavailable');
+    },
+    async sendResendEmail(payload) {
+      resendMessage = payload;
+      return { id: 'resend-message-id' };
+    },
+  });
+
+  assert.equal(gmailAttempted, true);
+  assert.equal(resendMessage.to, 'student@wmsu.edu.ph');
+  assert.deepEqual(result, { id: 'resend-message-id' });
+});
+
+test('OTP email propagates the Gmail failure when no fallback is configured', async () => {
+  await assert.rejects(
+    sendOtpEmail({
+      gmailConfig: { user: 'sender@gmail.com', appPassword: 'abcdefghijklmnop' },
+      resendConfig: null,
+      to: 'student@wmsu.edu.ph',
+      subject: 'CampusCare password reset code',
+      text: 'Code: 123456',
+    }, {
+      async sendGmailEmail() {
+        throw new Error('Gmail SMTP unavailable');
+      },
+    }),
+    /Gmail SMTP unavailable/,
+  );
+});
+
+test('OTP email prefers Resend when configured (Render free tier blocks SMTP)', async () => {
+  let resendAttempted = false;
+  let gmailMessage;
+  const result = await sendOtpEmail({
+    gmailConfig: { user: 'sender@gmail.com', appPassword: 'abcdefghijklmnop' },
+    resendConfig: { apiKey: 're_test_key', from: 'CampusCare <care@example.org>' },
+    to: 'student@wmsu.edu.ph',
+    subject: 'CampusCare password reset code',
+    text: 'Code: 123456',
+  }, {
+    async sendResendEmail() {
+      resendAttempted = true;
+      throw new Error('Resend unavailable');
+    },
+    async sendGmailEmail(payload) {
+      gmailMessage = payload;
+      return { messageId: 'gmail-fallback-id' };
+    },
+  }, { preferredProvider: 'resend' });
+
+  assert.equal(resendAttempted, true);
+  assert.equal(gmailMessage.to, 'student@wmsu.edu.ph');
+  assert.deepEqual(result, { messageId: 'gmail-fallback-id' });
+});
+
+test('OTP code hashes are peppered when a hash secret is configured', () => {
+  const secret = 'test-otp-hash-secret';
+  const pepperedHash = hashPasswordResetCode('123456', secret);
+
+  assert.notEqual(pepperedHash, hashPasswordResetCode('123456', ''));
+  assert.equal(verifyPasswordResetCode('123456', pepperedHash, secret), true);
+  assert.equal(verifyPasswordResetCode('123456', pepperedHash, 'other-secret'), false);
+  assert.equal(verifyPasswordResetCode('123456', pepperedHash, ''), false);
+});
+
+test('password reset codes are zero-padded and stored as a digest, not the code', () => {
   const reset = createPasswordResetCode(() => 42);
 
   assert.equal(reset.code, '000042');

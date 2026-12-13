@@ -487,6 +487,15 @@ article:hover,
   border-color: rgb(255 255 255 / 12%);
 }
 
+.campuscare-landing .landing-feature-card,
+.campuscare-landing .landing-feature-card:hover {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
 .campuscare-landing #faq summary,
 .campuscare-landing #contact label {
   color: #f1f5f9;

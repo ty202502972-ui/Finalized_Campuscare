@@ -1,5 +1,5 @@
 const isPlaceholder = (value) => (
-  /example\.(?:com|org|net)|replace-with|your-resend|placeholder/i.test(value)
+  /example\.(?:com|org|net)|replace-with|your-resend|your[-_]?verified[-_]?domain|your[-_]?domain|placeholder/i.test(value)
 );
 
 const getResendConfig = (env = process.env) => {

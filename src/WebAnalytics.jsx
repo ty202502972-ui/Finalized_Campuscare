@@ -4,7 +4,11 @@ import MagicBento from './MagicBento.jsx';
 import { buildPdf } from './pdfLite.js';
 import './WebAnalytics.css';
 
-const API = import.meta.env.VITE_API_URL || '';
+// VITE_API_URL is canonical; VITE_API_BASE_URL (Azure-Guide spelling, with
+// a trailing /api) is accepted and normalized — see src/apiClient.js.
+const API = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '')
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
 const authHeaders = () => {
   // The admin session is an HttpOnly cookie; fetch sends it via credentials below.
   return { Accept: 'application/json' };

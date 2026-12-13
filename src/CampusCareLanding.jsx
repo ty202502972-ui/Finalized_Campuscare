@@ -73,17 +73,14 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
 
   const featureCards = [
     {
-      icon: Lock,
       title: 'Official & Transparent Process',
       description: 'All submissions follow transparent institutional documentation and official grievance records to guarantee accountability and due process.',
     },
     {
-      icon: Clock,
       title: 'Real-Time Ticket Tracking',
       description: 'Monitor investigation stages, desk review timestamps, and university resolution letters dynamically.',
     },
     {
-      icon: UserCheck,
       title: 'Fair Institutional Process',
       description: 'Grievances are directed to the appropriate university reviewers to support impartial, fair resolution.',
     },
@@ -256,9 +253,8 @@ export default function CampusCareLanding({ isAuthenticated = false, onLogin }) 
           </section>
 
           <section className="mb-24 grid grid-cols-1 gap-6 md:grid-cols-3" aria-label="CampusCare features">
-            {featureCards.map(({ icon: Icon, title, description }, index) => (
-              <article key={title} data-scroll-reveal data-interactive-card style={{ '--reveal-delay': `${index * 70}ms` }} className="rounded-2xl border border-slate-100 bg-white/85 p-6 shadow-sm backdrop-blur-sm transition-shadow hover:shadow-md">
-                <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+            {featureCards.map(({ title, description }, index) => (
+              <article key={title} data-scroll-reveal style={{ '--reveal-delay': `${index * 70}ms` }} className="landing-feature-card px-1 py-2">
                 <h2 className="mb-2 text-sm font-bold text-slate-900">{title}</h2>
                 <p className="text-xs leading-relaxed text-slate-500">{description}</p>
               </article>
